@@ -1,0 +1,189 @@
+use crate::models::{ListParams, Task, TaskPage, TaskPayload, TaskRow};
+use chrono::Utc;
+use sqlx::SqlitePool;
+use tauri::State;
+
+const SORT_WHITELIST: &[&str] = &["title", "priority", "due_date", "created_at"];
+
+#[tauri::command]
+pub async fn list_tasks(
+    pool: State<'_, SqlitePool>,
+    params: ListParams,
+) -> Result<TaskPage, String> {
+    let page = params.page.unwrap_or(1).max(1);
+    let page_size = params.page_size.unwrap_or(20).clamp(1, 200);
+    let offset = (page - 1) * page_size;
+
+    // Build WHERE clause
+    let mut conds: Vec<String> = Vec::new();
+    let mut bind_values: Vec<String> = Vec::new();
+
+    if let Some(ref s) = params.search {
+        conds.push("(title LIKE ? OR description LIKE ?)".to_string());
+        let pattern = format!("%{}%", s);
+        bind_values.push(pattern.clone());
+        bind_values.push(pattern);
+    }
+
+    if let Some(ref statuses) = params.statuses {
+        if !statuses.is_empty() {
+            let placeholders = statuses.iter().map(|_| "?").collect::<Vec<_>>().join(", ");
+            conds.push(format!("status IN ({})", placeholders));
+            bind_values.extend(statuses.iter().cloned());
+        }
+    }
+
+    if let Some(ref priorities) = params.priorities {
+        if !priorities.is_empty() {
+            let placeholders = priorities.iter().map(|_| "?").collect::<Vec<_>>().join(", ");
+            conds.push(format!("priority IN ({})", placeholders));
+            bind_values.extend(priorities.iter().cloned());
+        }
+    }
+
+    let where_clause = if conds.is_empty() {
+        String::new()
+    } else {
+        format!("WHERE {}", conds.join(" AND "))
+    };
+
+    // ORDER BY — whitelist guards against injection
+    let order_clause = match (
+        params.sort_by.as_deref(),
+        params.sort_dir.as_deref(),
+    ) {
+        (Some(col), Some(dir)) if SORT_WHITELIST.contains(&col) => {
+            let direction = if dir == "desc" { "DESC" } else { "ASC" };
+            format!("ORDER BY {} {}", col, direction)
+        }
+        _ => "ORDER BY created_at DESC".to_string(),
+    };
+
+    // Count total
+    let count_sql = format!("SELECT COUNT(*) FROM tasks {}", where_clause);
+    let mut count_q = sqlx::query_scalar::<_, i64>(&count_sql);
+    for v in &bind_values {
+        count_q = count_q.bind(v.as_str());
+    }
+    let total: i64 = count_q
+        .fetch_one(pool.inner())
+        .await
+        .map_err(|e| e.to_string())?;
+
+    // Fetch page
+    let data_sql = format!(
+        "SELECT * FROM tasks {} {} LIMIT ? OFFSET ?",
+        where_clause, order_clause
+    );
+    let mut data_q = sqlx::query_as::<_, TaskRow>(&data_sql);
+    for v in &bind_values {
+        data_q = data_q.bind(v.as_str());
+    }
+    data_q = data_q.bind(page_size).bind(offset);
+
+    let rows = data_q
+        .fetch_all(pool.inner())
+        .await
+        .map_err(|e| e.to_string())?;
+
+    Ok(TaskPage {
+        items: rows.into_iter().map(Task::from).collect(),
+        total,
+        page,
+        page_size,
+    })
+}
+
+#[tauri::command]
+pub async fn create_task(
+    pool: State<'_, SqlitePool>,
+    payload: TaskPayload,
+) -> Result<Task, String> {
+    let tags = payload.tags.join(",");
+    let created_at = Utc::now().to_rfc3339();
+
+    let id = sqlx::query(
+        "INSERT INTO tasks (title, description, status, priority, due_date, tags, created_at)
+         VALUES (?, ?, ?, ?, ?, ?, ?)",
+    )
+    .bind(&payload.title)
+    .bind(&payload.description)
+    .bind(&payload.status)
+    .bind(&payload.priority)
+    .bind(&payload.due_date)
+    .bind(&tags)
+    .bind(&created_at)
+    .execute(pool.inner())
+    .await
+    .map_err(|e| e.to_string())?
+    .last_insert_rowid();
+
+    let row = sqlx::query_as::<_, TaskRow>("SELECT * FROM tasks WHERE id = ?")
+        .bind(id)
+        .fetch_one(pool.inner())
+        .await
+        .map_err(|e| e.to_string())?;
+
+    Ok(Task::from(row))
+}
+
+#[tauri::command]
+pub async fn update_task(
+    pool: State<'_, SqlitePool>,
+    id: i64,
+    payload: TaskPayload,
+) -> Result<Task, String> {
+    let tags = payload.tags.join(",");
+
+    sqlx::query(
+        "UPDATE tasks
+         SET title=?, description=?, status=?, priority=?, due_date=?, tags=?
+         WHERE id=?",
+    )
+    .bind(&payload.title)
+    .bind(&payload.description)
+    .bind(&payload.status)
+    .bind(&payload.priority)
+    .bind(&payload.due_date)
+    .bind(&tags)
+    .bind(id)
+    .execute(pool.inner())
+    .await
+    .map_err(|e| e.to_string())?;
+
+    let row = sqlx::query_as::<_, TaskRow>("SELECT * FROM tasks WHERE id = ?")
+        .bind(id)
+        .fetch_one(pool.inner())
+        .await
+        .map_err(|e| e.to_string())?;
+
+    Ok(Task::from(row))
+}
+
+#[tauri::command]
+pub async fn delete_task(pool: State<'_, SqlitePool>, id: i64) -> Result<(), String> {
+    sqlx::query("DELETE FROM tasks WHERE id=?")
+        .bind(id)
+        .execute(pool.inner())
+        .await
+        .map_err(|e| e.to_string())?;
+    Ok(())
+}
+
+#[tauri::command]
+pub async fn bulk_delete_tasks(
+    pool: State<'_, SqlitePool>,
+    ids: Vec<i64>,
+) -> Result<(), String> {
+    if ids.is_empty() {
+        return Ok(());
+    }
+    let placeholders = ids.iter().map(|_| "?").collect::<Vec<_>>().join(", ");
+    let sql = format!("DELETE FROM tasks WHERE id IN ({})", placeholders);
+    let mut q = sqlx::query(&sql);
+    for id in &ids {
+        q = q.bind(id);
+    }
+    q.execute(pool.inner()).await.map_err(|e| e.to_string())?;
+    Ok(())
+}
