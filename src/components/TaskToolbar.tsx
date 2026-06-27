@@ -180,7 +180,7 @@ export function TaskToolbar({
           className="flex items-center gap-1 px-2 py-0.5 rounded text-xs font-medium transition-colors whitespace-nowrap shrink-0"
           style={showArchived
             ? { background: "var(--fill-gray-active)", color: "var(--text-primary)", border: "1px solid var(--border-strong)" }
-            : { background: "var(--bg-hover)", color: "var(--text-tertiary)", border: "1px solid var(--border)" }
+            : INACTIVE_CHIP
           }
         >
           {showArchived ? "隐藏已归档" : "显示已归档"}
