@@ -5,6 +5,12 @@ use tauri::State;
 
 const SORT_WHITELIST: &[&str] = &["id", "title", "priority", "due_date", "created_at"];
 
+fn escape_like(s: &str) -> String {
+    s.replace('\\', "\\\\")
+     .replace('%', "\\%")
+     .replace('_', "\\_")
+}
+
 #[tauri::command]
 pub async fn list_tasks(
     pool: State<'_, SqlitePool>,
@@ -19,8 +25,8 @@ pub async fn list_tasks(
     let mut bind_values: Vec<String> = Vec::new();
 
     if let Some(ref s) = params.search {
-        conds.push("(title LIKE ? OR description LIKE ?)".to_string());
-        let pattern = format!("%{}%", s);
+        conds.push("(title LIKE ? ESCAPE '\\' OR description LIKE ? ESCAPE '\\')".to_string());
+        let pattern = format!("%{}%", escape_like(s));
         bind_values.push(pattern.clone());
         bind_values.push(pattern);
     }
@@ -52,6 +58,13 @@ pub async fn list_tasks(
         params.sort_by.as_deref(),
         params.sort_dir.as_deref(),
     ) {
+        (Some("priority"), Some(dir)) => {
+            let direction = if dir == "desc" { "DESC" } else { "ASC" };
+            format!(
+                "ORDER BY CASE priority WHEN 'high' THEN 1 WHEN 'medium' THEN 2 WHEN 'low' THEN 3 ELSE 4 END {}",
+                direction
+            )
+        }
         (Some(col), Some(dir)) if SORT_WHITELIST.contains(&col) => {
             let direction = if dir == "desc" { "DESC" } else { "ASC" };
             format!("ORDER BY {} {}", col, direction)
@@ -102,9 +115,9 @@ pub async fn get_task_counts(
     // Build optional search WHERE clause — same pattern as list_tasks
     let (where_clause, binds): (String, Vec<String>) = match &search {
         Some(s) if !s.is_empty() => {
-            let pattern = format!("%{}%", s);
+            let pattern = format!("%{}%", escape_like(s));
             (
-                "WHERE (title LIKE ? OR description LIKE ?)".to_string(),
+                "WHERE (title LIKE ? ESCAPE '\\' OR description LIKE ? ESCAPE '\\')".to_string(),
                 vec![pattern.clone(), pattern],
             )
         }
