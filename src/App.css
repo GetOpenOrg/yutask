@@ -34,6 +34,31 @@
   /* Shadows */
   --shadow-sm: 0 1px 3px rgba(0,0,0,0.08);
   --shadow-md: 0 4px 12px rgba(0,0,0,0.10);
+
+  /* Semantic fills — badge/chip backgrounds */
+  --fill-blue:   rgba(0,122,255,0.12);
+  --fill-green:  rgba(52,199,89,0.14);
+  --fill-red:    rgba(255,59,48,0.12);
+  --fill-orange: rgba(255,149,0,0.14);
+  --fill-gray:   rgba(120,120,128,0.12);
+  --fill-gray-active: rgba(120,120,128,0.26);
+
+  /* Tinted borders for active chips */
+  --fill-blue-border:   rgba(0,122,255,0.35);
+  --fill-green-border:  rgba(52,199,89,0.35);
+  --fill-red-border:    rgba(255,59,48,0.35);
+  --fill-orange-border: rgba(255,149,0,0.35);
+
+  /* Row selection */
+  --fill-row-selected: rgba(0,122,255,0.06);
+  --fill-row-active:   rgba(0,122,255,0.10);
+
+  /* Tinted action buttons */
+  --fill-accent: rgba(0,122,255,0.10);
+  --fill-danger: rgba(255,59,48,0.10);
+
+  /* Modal backdrop */
+  --overlay: rgba(0,0,0,0.40);
 }
 
 .dark {
@@ -60,6 +85,27 @@
 
   --shadow-sm: 0 1px 3px rgba(0,0,0,0.3);
   --shadow-md: 0 4px 12px rgba(0,0,0,0.4);
+
+  /* Semantic fills — higher opacity for dark surfaces */
+  --fill-blue:   rgba(10,132,255,0.22);
+  --fill-green:  rgba(48,209,88,0.22);
+  --fill-red:    rgba(255,69,58,0.22);
+  --fill-orange: rgba(255,159,10,0.22);
+  --fill-gray:   rgba(120,120,128,0.22);
+  --fill-gray-active: rgba(120,120,128,0.40);
+
+  --fill-blue-border:   rgba(10,132,255,0.50);
+  --fill-green-border:  rgba(48,209,88,0.50);
+  --fill-red-border:    rgba(255,69,58,0.50);
+  --fill-orange-border: rgba(255,159,10,0.50);
+
+  --fill-row-selected: rgba(10,132,255,0.12);
+  --fill-row-active:   rgba(10,132,255,0.20);
+
+  --fill-accent: rgba(10,132,255,0.18);
+  --fill-danger: rgba(255,69,58,0.18);
+
+  --overlay: rgba(0,0,0,0.65);
 }
 
 /* ── Base reset ─────────────────────────────────────── */

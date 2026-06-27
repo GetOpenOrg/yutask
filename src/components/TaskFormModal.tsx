@@ -2,6 +2,7 @@ import { useState, useEffect, FormEvent } from "react";
 import { X, Calendar, Tag } from "@phosphor-icons/react";
 import { useT } from "../i18n";
 import type { Task, TaskPayload } from "../types";
+import { STATUS_ACTIVE, PRIORITY_ACTIVE } from "../styles/semantic";
 
 interface Props {
   open: boolean;
@@ -10,19 +11,6 @@ interface Props {
   onClose: () => void;
 }
 
-const GRAY_ACTIVE = { background: "rgba(142,142,147,0.28)", color: "var(--text-primary)" };
-
-const STATUS_COLOR: Record<string, { background: string; color: string }> = {
-  todo:        GRAY_ACTIVE,
-  in_progress: { background: "rgba(10,132,255,0.15)", color: "var(--accent)" },
-  done:        { background: "rgba(48,209,88,0.18)",  color: "var(--success)" },
-};
-
-const PRIORITY_COLOR: Record<string, { background: string; color: string }> = {
-  high:   { background: "rgba(255,69,58,0.15)",  color: "var(--danger)" },
-  medium: { background: "rgba(255,159,10,0.18)", color: "var(--warning)" },
-  low:    GRAY_ACTIVE,
-};
 
 const blank: TaskPayload = {
   title: "",
@@ -89,7 +77,7 @@ export function TaskFormModal({ open, task, onSubmit, onClose }: Props) {
   return (
     <div
       className="fixed inset-0 z-50 flex items-center justify-center"
-      style={{ background: "rgba(0,0,0,0.35)" }}
+      style={{ background: "var(--overlay)" }}
     >
       <div
         className="rounded-2xl w-full max-w-lg p-6 shadow-xl"
@@ -154,7 +142,7 @@ export function TaskFormModal({ open, task, onSubmit, onClose }: Props) {
                     className="flex-1 py-1.5 text-xs font-semibold transition-colors"
                     style={{
                       ...(form.status === s
-                        ? STATUS_COLOR[s]
+                        ? STATUS_ACTIVE[s]
                         : { background: "var(--bg-primary)", color: "var(--text-tertiary)" }),
                       borderRight: i < arr.length - 1 ? "1px solid var(--border)" : "none",
                     }}
@@ -178,7 +166,7 @@ export function TaskFormModal({ open, task, onSubmit, onClose }: Props) {
                     className="flex-1 py-1.5 text-xs font-semibold transition-colors"
                     style={{
                       ...(form.priority === p
-                        ? PRIORITY_COLOR[p]
+                        ? PRIORITY_ACTIVE[p]
                         : { background: "var(--bg-primary)", color: "var(--text-tertiary)" }),
                       borderRight: i < arr.length - 1 ? "1px solid var(--border)" : "none",
                     }}

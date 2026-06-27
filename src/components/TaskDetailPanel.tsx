@@ -5,6 +5,7 @@ import {
 } from "@phosphor-icons/react";
 import { useT } from "../i18n";
 import type { Task } from "../types";
+import { STATUS_STYLE, PRIORITY_STYLE } from "../styles/semantic";
 
 interface Props {
   task: Task | null;
@@ -13,17 +14,6 @@ interface Props {
   onDelete: (task: Task) => void;
 }
 
-const STATUS_STYLE: Record<string, React.CSSProperties> = {
-  todo:        { background: "rgba(142,142,147,0.18)", color: "var(--text-secondary)" },
-  in_progress: { background: "rgba(10,132,255,0.15)",  color: "var(--accent)" },
-  done:        { background: "rgba(48,209,88,0.18)",   color: "var(--success)" },
-};
-
-const PRIORITY_STYLE: Record<string, React.CSSProperties> = {
-  high:   { background: "rgba(255,69,58,0.15)",   color: "var(--danger)" },
-  medium: { background: "rgba(255,159,10,0.18)",  color: "var(--warning)" },
-  low:    { background: "rgba(142,142,147,0.18)", color: "var(--text-secondary)" },
-};
 
 export function TaskDetailPanel({ task, onClose, onEdit, onDelete }: Props) {
   const { t } = useT();
@@ -134,7 +124,7 @@ export function TaskDetailPanel({ task, onClose, onEdit, onDelete }: Props) {
                   {isOverdue && (
                     <span
                       className="inline-flex items-center gap-0.5 text-xs px-1.5 py-0.5 rounded-full"
-                      style={{ background: "rgba(255,69,58,0.12)", color: "var(--danger)" }}
+                      style={{ background: "var(--fill-red)", color: "var(--danger)" }}
                     >
                       <Warning size={10} weight="fill" />
                       {t.overdue}
@@ -143,7 +133,7 @@ export function TaskDetailPanel({ task, onClose, onEdit, onDelete }: Props) {
                   {isDueToday && (
                     <span
                       className="inline-flex items-center gap-0.5 text-xs px-1.5 py-0.5 rounded-full"
-                      style={{ background: "rgba(255,159,10,0.15)", color: "var(--warning)" }}
+                      style={{ background: "var(--fill-orange)", color: "var(--warning)" }}
                     >
                       <Warning size={10} weight="fill" />
                       {t.dueToday}
@@ -164,7 +154,7 @@ export function TaskDetailPanel({ task, onClose, onEdit, onDelete }: Props) {
                     <span
                       key={`${i}-${tag}`}
                       className="inline-flex px-2 py-0.5 rounded text-xs"
-                      style={{ background: "rgba(10,132,255,0.10)", color: "var(--accent)" }}
+                      style={{ background: "var(--fill-accent)", color: "var(--accent)" }}
                     >
                       {tag}
                     </span>
@@ -190,7 +180,7 @@ export function TaskDetailPanel({ task, onClose, onEdit, onDelete }: Props) {
             <button
               onClick={() => onEdit(task)}
               className="flex-1 flex items-center justify-center gap-1.5 py-1.5 rounded-lg text-sm font-medium transition-opacity hover:opacity-80"
-              style={{ background: "rgba(10,132,255,0.10)", color: "var(--accent)" }}
+              style={{ background: "var(--fill-accent)", color: "var(--accent)" }}
             >
               <PencilSimple size={14} weight="bold" />
               {t.edit}
@@ -198,7 +188,7 @@ export function TaskDetailPanel({ task, onClose, onEdit, onDelete }: Props) {
             <button
               onClick={() => onDelete(task)}
               className="flex-1 flex items-center justify-center gap-1.5 py-1.5 rounded-lg text-sm font-medium transition-opacity hover:opacity-80"
-              style={{ background: "rgba(255,69,58,0.10)", color: "var(--danger)" }}
+              style={{ background: "var(--fill-danger)", color: "var(--danger)" }}
             >
               <Trash size={14} weight="bold" />
               {t.delete}

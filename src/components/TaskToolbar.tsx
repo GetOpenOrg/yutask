@@ -1,6 +1,7 @@
 import { MagnifyingGlass, Plus } from "@phosphor-icons/react";
 import { useT } from "../i18n";
 import type { ListParams, TaskCounts } from "../types";
+import { STATUS_ACTIVE, PRIORITY_ACTIVE } from "../styles/semantic";
 
 interface Props {
   params: ListParams;
@@ -14,23 +15,6 @@ interface Props {
 const STATUSES = ["todo", "in_progress", "done"] as const;
 const PRIORITIES = ["high", "medium", "low"] as const;
 
-const GRAY_ACTIVE = {
-  background: "rgba(142,142,147,0.28)",
-  color: "var(--text-primary)",
-  border: "1px solid var(--border-strong)",
-};
-
-const STATUS_ACTIVE: Record<string, object> = {
-  todo:        GRAY_ACTIVE,
-  in_progress: { background: "rgba(10,132,255,0.15)",  color: "var(--accent)",   border: "1px solid rgba(10,132,255,0.4)" },
-  done:        { background: "rgba(48,209,88,0.18)",   color: "var(--success)",  border: "1px solid rgba(48,209,88,0.4)" },
-};
-
-const PRIORITY_ACTIVE: Record<string, object> = {
-  high:   { background: "rgba(255,69,58,0.15)",   color: "var(--danger)",   border: "1px solid rgba(255,69,58,0.4)" },
-  medium: { background: "rgba(255,159,10,0.18)",  color: "var(--warning)",  border: "1px solid rgba(255,159,10,0.4)" },
-  low:    GRAY_ACTIVE,
-};
 
 const INACTIVE_CHIP = {
   background: "var(--bg-hover)",

@@ -16,7 +16,7 @@ export function ConfirmDialog({ open, title, message, confirmLabel, onConfirm, o
   return (
     <div
       className="fixed inset-0 z-50 flex items-center justify-center"
-      style={{ background: "rgba(0,0,0,0.35)" }}
+      style={{ background: "var(--overlay)" }}
       onMouseDown={onCancel}
     >
       <div

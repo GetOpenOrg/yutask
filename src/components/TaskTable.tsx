@@ -6,6 +6,7 @@ import {
 } from "@phosphor-icons/react";
 import { useT } from "../i18n";
 import type { Task, ListParams } from "../types";
+import { STATUS_STYLE, PRIORITY_STYLE } from "../styles/semantic";
 
 interface Props {
   tasks: Task[];
@@ -38,17 +39,6 @@ const DEFAULT_WIDTHS: Record<string, number> = {
 // Only these columns are user-resizable; others have fixed predictable content
 const RESIZABLE_COLS = new Set(["title", "description", "tags"]);
 
-const STATUS_STYLE: Record<string, React.CSSProperties> = {
-  todo:        { background: "rgba(142,142,147,0.15)", color: "var(--text-secondary)" },
-  in_progress: { background: "rgba(10,132,255,0.12)",  color: "var(--accent)" },
-  done:        { background: "rgba(48,209,88,0.15)",   color: "var(--success)" },
-};
-
-const PRIORITY_STYLE: Record<string, React.CSSProperties> = {
-  high:   { background: "rgba(255,69,58,0.12)",   color: "var(--danger)" },
-  medium: { background: "rgba(255,159,10,0.15)",  color: "var(--warning)" },
-  low:    { background: "rgba(142,142,147,0.15)", color: "var(--text-secondary)" },
-};
 
 export function TaskTable({
   tasks, params, selectedIds, activeTaskId,
@@ -240,8 +230,8 @@ export function TaskTable({
             tasks.map((task) => {
               const selected = selectedIds.has(task.id);
               const active   = task.id === activeTaskId;
-              const rowBg    = active   ? "rgba(10,132,255,0.10)"
-                             : selected ? "rgba(10,132,255,0.06)"
+              const rowBg    = active   ? "var(--fill-row-active)"
+                             : selected ? "var(--fill-row-selected)"
                              : "var(--bg-surface)";
               return (
                 <tr
@@ -322,7 +312,7 @@ export function TaskTable({
                         <span
                           key={`${i}-${tag}`}
                           className="inline-flex px-1.5 py-0.5 rounded text-xs whitespace-nowrap"
-                          style={{ background: "rgba(10,132,255,0.10)", color: "var(--accent)" }}
+                          style={{ background: "var(--fill-accent)", color: "var(--accent)" }}
                         >
                           {tag}
                         </span>
@@ -349,7 +339,7 @@ export function TaskTable({
                         onClick={() => onEdit(task)}
                         title={t.edit}
                         className="p-1.5 rounded-md transition-colors hover:opacity-80"
-                        style={{ color: "var(--accent)", background: "rgba(10,132,255,0.08)" }}
+                        style={{ color: "var(--accent)", background: "var(--fill-accent)" }}
                       >
                         <PencilSimple size={13} weight="bold" />
                       </button>
@@ -357,7 +347,7 @@ export function TaskTable({
                         onClick={() => onDelete(task)}
                         title={t.delete}
                         className="p-1.5 rounded-md transition-colors hover:opacity-80"
-                        style={{ color: "var(--danger)", background: "rgba(255,69,58,0.08)" }}
+                        style={{ color: "var(--danger)", background: "var(--fill-danger)" }}
                       >
                         <Trash size={13} weight="bold" />
                       </button>
