@@ -25,6 +25,12 @@ export default function App() {
     setLoading(true);
     try {
       const result = await api.listTasks(params);
+      // Correct out-of-range page (e.g., after deleting last item on last page)
+      const totalPages = Math.max(1, Math.ceil(result.total / (params.page_size ?? 20)));
+      if (result.items.length === 0 && result.page > 1 && result.total > 0) {
+        setParams((prev) => ({ ...prev, page: totalPages }));
+        return;
+      }
       setPage(result);
       // Deselect rows that are no longer in the current page
       setSelectedIds((prev) => {
@@ -49,10 +55,10 @@ export default function App() {
     setParams((prev) => {
       if (prev.sort_by === field) {
         // Cycle: asc → desc → remove sort
-        if (prev.sort_dir === "asc") return { ...prev, sort_dir: "desc" };
-        return { ...prev, sort_by: undefined, sort_dir: undefined };
+        if (prev.sort_dir === "asc") return { ...prev, sort_dir: "desc", page: 1 };
+        return { ...prev, sort_by: undefined, sort_dir: undefined, page: 1 };
       }
-      return { ...prev, sort_by: field, sort_dir: "asc" };
+      return { ...prev, sort_by: field, sort_dir: "asc", page: 1 };
     });
   };
 
@@ -73,27 +79,42 @@ export default function App() {
   const handleEdit = (task: Task) => { setEditingTask(task); setModalOpen(true); };
 
   const handleFormSubmit = async (payload: TaskPayload) => {
-    if (editingTask) {
-      await api.updateTask(editingTask.id, payload);
-    } else {
-      await api.createTask(payload);
+    try {
+      if (editingTask) {
+        await api.updateTask(editingTask.id, payload);
+      } else {
+        await api.createTask(payload);
+      }
+      setModalOpen(false);
+      fetchTasks();
+    } catch (err) {
+      console.error("Failed to save task:", err);
+      alert(String(err));
     }
-    setModalOpen(false);
-    fetchTasks();
   };
 
   const handleDeleteConfirm = async () => {
     if (!deletingTask) return;
-    await api.deleteTask(deletingTask.id);
-    setDeletingTask(null);
-    fetchTasks();
+    try {
+      await api.deleteTask(deletingTask.id);
+      setDeletingTask(null);
+      fetchTasks();
+    } catch (err) {
+      console.error("Failed to delete task:", err);
+      alert(String(err));
+    }
   };
 
   const handleBulkDeleteConfirm = async () => {
-    await api.bulkDeleteTasks([...selectedIds]);
-    setSelectedIds(new Set());
-    setBulkDeleteOpen(false);
-    fetchTasks();
+    try {
+      await api.bulkDeleteTasks([...selectedIds]);
+      setSelectedIds(new Set());
+      setBulkDeleteOpen(false);
+      fetchTasks();
+    } catch (err) {
+      console.error("Failed to bulk delete:", err);
+      alert(String(err));
+    }
   };
 
   const handlePageChange = (newPage: number, newPageSize: number) => {

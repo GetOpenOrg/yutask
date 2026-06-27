@@ -1,3 +1,5 @@
+import { useT } from "../i18n";
+
 interface Props {
   open: boolean;
   title: string;
@@ -8,6 +10,7 @@ interface Props {
 }
 
 export function ConfirmDialog({ open, title, message, confirmLabel, onConfirm, onCancel }: Props) {
+  const { t } = useT();
   if (!open) return null;
   return (
     <div
@@ -36,7 +39,7 @@ export function ConfirmDialog({ open, title, message, confirmLabel, onConfirm, o
             className="px-4 py-1.5 rounded-lg text-sm font-medium transition-colors"
             style={{ background: "var(--bg-hover)", color: "var(--text-primary)" }}
           >
-            Cancel / 取消
+            {t.cancel}
           </button>
           <button
             onClick={onConfirm}

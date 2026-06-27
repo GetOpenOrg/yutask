@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useRef, useEffect } from "react";
 import { useT } from "../i18n";
 import type { Task, ListParams } from "../types";
 
@@ -41,6 +41,13 @@ export function TaskTable({
 }: Props) {
   const { t } = useT();
   const allSelected = tasks.length > 0 && tasks.every((r) => selectedIds.has(r.id));
+  const selectAllRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    if (selectAllRef.current) {
+      selectAllRef.current.indeterminate = !allSelected && selectedIds.size > 0;
+    }
+  }, [allSelected, selectedIds]);
 
   const statusLabels: Record<string, string> = {
     todo:        t.statusTodo,
@@ -94,6 +101,7 @@ export function TaskTable({
           <tr>
             <th className="px-3 py-2 w-10" style={thStyle}>
               <input
+                ref={selectAllRef}
                 type="checkbox"
                 checked={allSelected}
                 onChange={() => onToggleAll(tasks.map((task) => task.id))}
@@ -205,9 +213,9 @@ export function TaskTable({
                   </td>
                   <td className="px-4 py-2.5" style={tdStyle}>
                     <div className="flex flex-wrap gap-1">
-                      {task.tags.map((tag) => (
+                      {task.tags.map((tag, index) => (
                         <span
-                          key={tag}
+                          key={`${index}-${tag}`}
                           className="inline-flex px-1.5 py-0.5 rounded text-xs"
                           style={{ background: "rgba(10,132,255,0.10)", color: "var(--accent)" }}
                         >
