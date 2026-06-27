@@ -13,7 +13,7 @@ export function Pagination({ total, page, pageSize, onChange }: Props) {
   const { t } = useT();
   const totalPages = Math.max(1, Math.ceil(total / pageSize));
 
-  const btnClass = (active: boolean, disabled?: boolean) =>
+  const btnClass = (disabled?: boolean) =>
     `px-2.5 py-1 rounded-md text-xs font-medium transition-colors ${
       disabled ? "opacity-30 cursor-not-allowed" : "cursor-pointer"
     }`;
@@ -36,7 +36,7 @@ export function Pagination({ total, page, pageSize, onChange }: Props) {
 
       <div className="flex items-center gap-1">
         <button
-          className={btnClass(false, page <= 1)}
+          className={btnClass(page <= 1)}
           disabled={page <= 1}
           onClick={() => onChange(page - 1, pageSize)}
           style={{ background: "var(--bg-hover)", color: "var(--text-primary)" }}
@@ -47,7 +47,7 @@ export function Pagination({ total, page, pageSize, onChange }: Props) {
         {start > 1 && (
           <>
             <button
-              className={btnClass(false)}
+              className={btnClass()}
               onClick={() => onChange(1, pageSize)}
               style={{ background: "var(--bg-hover)", color: "var(--text-primary)" }}
             >
@@ -60,7 +60,7 @@ export function Pagination({ total, page, pageSize, onChange }: Props) {
         {pages.map((p) => (
           <button
             key={p}
-            className={btnClass(p === page)}
+            className={btnClass()}
             onClick={() => onChange(p, pageSize)}
             style={{
               background: p === page ? "var(--accent)" : "var(--bg-hover)",
@@ -75,7 +75,7 @@ export function Pagination({ total, page, pageSize, onChange }: Props) {
           <>
             {end < totalPages - 1 && <span className="px-1">…</span>}
             <button
-              className={btnClass(false)}
+              className={btnClass()}
               onClick={() => onChange(totalPages, pageSize)}
               style={{ background: "var(--bg-hover)", color: "var(--text-primary)" }}
             >
@@ -85,7 +85,7 @@ export function Pagination({ total, page, pageSize, onChange }: Props) {
         )}
 
         <button
-          className={btnClass(false, page >= totalPages)}
+          className={btnClass(page >= totalPages)}
           disabled={page >= totalPages}
           onClick={() => onChange(page + 1, pageSize)}
           style={{ background: "var(--bg-hover)", color: "var(--text-primary)" }}

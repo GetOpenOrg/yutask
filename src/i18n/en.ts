@@ -52,4 +52,7 @@ export const en = {
   language: "Language",
 } as const;
 
-export type Strings = typeof en;
+type MapToString<T> = {
+  [K in keyof T]: T[K] extends string ? string : T[K];
+};
+export type Strings = MapToString<typeof en>;
