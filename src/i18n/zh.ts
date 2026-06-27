@@ -19,6 +19,7 @@ export const zh: Strings = {
   priorityHigh: "高",
   priorityMedium: "中",
   priorityLow: "低",
+  colId: "ID",
   colTitle: "标题",
   colDescription: "描述",
   colStatus: "状态",

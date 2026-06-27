@@ -17,6 +17,7 @@ export const en = {
   priorityHigh: "High",
   priorityMedium: "Medium",
   priorityLow: "Low",
+  colId: "ID",
   colTitle: "Title",
   colDescription: "Description",
   colStatus: "Status",

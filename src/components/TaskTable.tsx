@@ -21,7 +21,7 @@ interface Props {
   loading: boolean;
 }
 
-const SORTABLE_COLUMNS = ["title", "priority", "due_date", "created_at"];
+const SORTABLE_COLUMNS = ["id", "title", "priority", "due_date", "created_at"];
 
 const STATUS_STYLE: Record<string, React.CSSProperties> = {
   todo:        { background: "rgba(142,142,147,0.15)", color: "var(--text-secondary)" },
@@ -91,6 +91,7 @@ export function TaskTable({
   };
 
   const columns = [
+    { key: "id",          label: t.colId,          sortable: true  },
     { key: "title",       label: t.colTitle,       sortable: true  },
     { key: "description", label: t.colDescription, sortable: false },
     { key: "status",      label: t.colStatus,      sortable: false },
@@ -190,13 +191,19 @@ export function TaskTable({
                     />
                   </td>
                   <td
+                    className="px-4 py-2.5 w-12 text-xs tabular-nums whitespace-nowrap"
+                    style={{ ...tdStyle, color: "var(--text-tertiary)" }}
+                  >
+                    {task.id}
+                  </td>
+                  <td
                     className="px-4 py-2.5 max-w-[180px] truncate font-medium text-sm"
                     style={tdStyle}
                   >
                     {task.title}
                   </td>
                   <td
-                    className="px-4 py-2.5 max-w-[220px] truncate text-sm"
+                    className="px-4 py-2.5 max-w-[360px] truncate text-sm"
                     style={{ ...tdStyle, color: "var(--text-secondary)" }}
                   >
                     {task.description || "—"}

@@ -3,7 +3,7 @@ use chrono::Utc;
 use sqlx::SqlitePool;
 use tauri::State;
 
-const SORT_WHITELIST: &[&str] = &["title", "priority", "due_date", "created_at"];
+const SORT_WHITELIST: &[&str] = &["id", "title", "priority", "due_date", "created_at"];
 
 #[tauri::command]
 pub async fn list_tasks(
