@@ -55,6 +55,36 @@ const DEFAULT_WIDTHS: Record<string, number> = {
 const RESIZABLE_COLS = new Set(["title", "description", "tags"]);
 
 
+function highlight(text: string, query: string | undefined): React.ReactNode {
+  if (!query || !query.trim()) return text;
+  try {
+    const escaped = query.trim().replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    const regex = new RegExp(`(${escaped})`, "gi");
+    const parts = text.split(regex);
+    if (parts.length === 1) return text;
+    return parts.map((part, i) =>
+      regex.test(part) ? (
+        <mark
+          key={i}
+          style={{
+            background: "var(--fill-orange)",
+            color: "inherit",
+            borderRadius: 2,
+            padding: "0 1px",
+            fontWeight: 600,
+          }}
+        >
+          {part}
+        </mark>
+      ) : (
+        part
+      )
+    );
+  } catch {
+    return text;
+  }
+}
+
 export function TaskTable({
   tasks, params, selectedIds, activeTaskId,
   onSortChange, onRowClick, onToggleSelect, onToggleAll,
@@ -279,7 +309,7 @@ export function TaskTable({
 
                   {/* Title */}
                   <td className="px-4 py-2.5 align-middle truncate font-medium text-sm" style={tdStyle}>
-                    {task.title}
+                    {highlight(task.title, params.search)}
                   </td>
 
                   {/* Description — 2-line clamp, wraps within column width */}
@@ -288,7 +318,7 @@ export function TaskTable({
                     style={{ ...tdStyle, color: "var(--text-secondary)" }}
                   >
                     <span className="line-clamp-2 break-words">
-                      {task.description || "—"}
+                      {highlight(task.description || "—", params.search)}
                     </span>
                   </td>
 

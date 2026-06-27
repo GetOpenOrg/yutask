@@ -136,6 +136,36 @@ export default function App() {
 
   const handleTagRemove = (tag: string) => handleTagClick(tag);
 
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      const target = e.target as HTMLElement;
+      const inInput =
+        target.tagName === "INPUT" ||
+        target.tagName === "TEXTAREA" ||
+        target.isContentEditable;
+
+      if (e.key === "Escape") {
+        if (modalOpen) { setModalOpen(false); return; }
+        if (activeTask) { setActiveTask(null); return; }
+        return;
+      }
+      if (inInput) return;
+      if ((e.key === "n" || e.key === "N") && !e.metaKey && !e.ctrlKey && !e.altKey) {
+        e.preventDefault();
+        setEditingTask(null);
+        setModalOpen(true);
+        return;
+      }
+      if (e.key === "/") {
+        e.preventDefault();
+        document.querySelector<HTMLInputElement>("input[type='search']")?.focus();
+        return;
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [modalOpen, activeTask]);
+
   const handleAdd = () => { setEditingTask(null); setModalOpen(true); };
   const handleEdit = (task: Task) => { setEditingTask(task); setModalOpen(true); };
 

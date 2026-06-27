@@ -100,7 +100,16 @@ export function TaskFormModal({ open, task, onSubmit, onClose }: Props) {
             <X size={16} weight="bold" />
           </button>
         </div>
-        <form onSubmit={handleSubmit} className="space-y-4">
+        <form
+          onSubmit={handleSubmit}
+          className="space-y-4"
+          onKeyDown={(e: React.KeyboardEvent<HTMLFormElement>) => {
+            if ((e.metaKey || e.ctrlKey) && e.key === "Enter") {
+              e.preventDefault();
+              handleSubmit(e as unknown as FormEvent);
+            }
+          }}
+        >
           <div>
             <label className={labelClass} style={labelStyle}>{t.fieldTitle} *</label>
             <input
