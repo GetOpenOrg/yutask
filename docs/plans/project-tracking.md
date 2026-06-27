@@ -53,6 +53,12 @@
 | ✅ | Toolbar 合并为单行布局 | 搜索框 + 状态 chip + 优先级 chip + 新建任务按钮同一行；有选中时换为批量删除 |
 | ✅ | 分页栏显示总条数 | 左侧显示「共 N 条」/「N items」，新增 `totalCount` i18n key |
 | ✅ | 筛选 Chip 显示各维度数量 | 新增 `get_task_counts` Rust 命令（按 search 做 GROUP BY），Chip 上实时显示小数字 |
+| ✅ | 描述列 2 行截断 | 改用 CSS line-clamp-2，超出第 2 行显示省略号，break-words 防止长词撑破列宽 |
+| ✅ | 复选框表头对齐修复 | th 默认 text-align:center 导致错位，添加 text-left + align-middle 修正 |
+| ✅ | 可调宽度列 | title/description/tags 支持拖拽调整，mouseup 后写入 localStorage |
+| ✅ | UI 状态持久化 | 列宽、排序列、排序方向、分页大小跨重启保留，读取时有 try/catch 保护 |
+| ✅ | ID 列 + ID 排序 | 表格第一列显示任务 ID，支持按 ID 升降序排列 |
+| ✅ | 固定列宽 | id/status/priority/due_date/created_at/actions 固定不可拖拽；title/description/tags 可拖拽 |
 | 🔄 | UI 走查与细节打磨 | 持续迭代中 |
 
 ---
@@ -84,8 +90,8 @@
 
 | 状态 | 任务 | 优先级 | 说明 |
 |------|------|--------|------|
-| 📋 | SQLite 索引缺失 | **高** | 迁移中添加 status / priority / due_date / created_at 索引 |
-| 📋 | 开启 SQLite WAL 模式 | 中 | 建连后执行 `PRAGMA journal_mode=WAL; synchronous=NORMAL;` |
+| ✅ | SQLite 索引缺失 | 高 | 已添加 status/priority/due_date/created_at 索引 |
+| ✅ | 开启 SQLite WAL 模式 | 中 | 建连后执行 PRAGMA journal_mode=WAL; synchronous=NORMAL |
 | 📋 | 搜索关键词高亮 | 中 | 前端用正则高亮匹配到的关键词 |
 | 💡 | 搜索升级为 FTS5 全文索引 | 低 | SQLite 内置，数据量大时性能显著提升 |
 | 💡 | 性能优化：虚拟列表 | 低 | 数万条数据时用 @tanstack/virtual 虚拟滚动 |
