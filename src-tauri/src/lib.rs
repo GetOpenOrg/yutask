@@ -2,17 +2,35 @@ mod commands;
 mod db;
 mod models;
 
-// Learn more about Tauri commands at https://tauri.app/develop/calling-rust/
-#[tauri::command]
-fn greet(name: &str) -> String {
-    format!("Hello, {}! You've been greeted from Rust!", name)
-}
+use commands::{bulk_delete_tasks, create_task, delete_task, list_tasks, update_task};
+use tauri::Manager;
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
         .plugin(tauri_plugin_opener::init())
-        .invoke_handler(tauri::generate_handler![greet])
+        .plugin(tauri_plugin_window_state::Builder::new().build())
+        .setup(|app| {
+            let app_dir = app
+                .path()
+                .app_data_dir()
+                .expect("failed to resolve app data dir");
+            let db_path = app_dir.join("tasks.db");
+
+            let pool =
+                tauri::async_runtime::block_on(db::create_pool(db_path.to_str().unwrap()))
+                    .expect("failed to initialise database");
+
+            app.manage(pool);
+            Ok(())
+        })
+        .invoke_handler(tauri::generate_handler![
+            list_tasks,
+            create_task,
+            update_task,
+            delete_task,
+            bulk_delete_tasks,
+        ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");
 }
