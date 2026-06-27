@@ -1,4 +1,4 @@
-import { MagnifyingGlass } from "@phosphor-icons/react";
+import { MagnifyingGlass, Plus } from "@phosphor-icons/react";
 import { useT } from "../i18n";
 import type { ListParams } from "../types";
 
@@ -7,25 +7,25 @@ interface Props {
   onChange: (p: ListParams) => void;
   selectedCount: number;
   onBulkDelete: () => void;
+  onAdd: () => void;
 }
 
 const STATUSES = ["todo", "in_progress", "done"] as const;
 const PRIORITIES = ["high", "medium", "low"] as const;
 
-// 灰色系（待办/低）激活态：用深背景 + 加深边框 + 主色文字，与未激活明显区分
 const GRAY_ACTIVE = {
   background: "rgba(142,142,147,0.28)",
   color: "var(--text-primary)",
   border: "1px solid var(--border-strong)",
 };
 
-const STATUS_ACTIVE: Record<string, ReturnType<typeof Object.assign>> = {
+const STATUS_ACTIVE: Record<string, object> = {
   todo:        GRAY_ACTIVE,
   in_progress: { background: "rgba(10,132,255,0.15)",  color: "var(--accent)",   border: "1px solid rgba(10,132,255,0.4)" },
   done:        { background: "rgba(48,209,88,0.18)",   color: "var(--success)",  border: "1px solid rgba(48,209,88,0.4)" },
 };
 
-const PRIORITY_ACTIVE: Record<string, ReturnType<typeof Object.assign>> = {
+const PRIORITY_ACTIVE: Record<string, object> = {
   high:   { background: "rgba(255,69,58,0.15)",   color: "var(--danger)",   border: "1px solid rgba(255,69,58,0.4)" },
   medium: { background: "rgba(255,159,10,0.18)",  color: "var(--warning)",  border: "1px solid rgba(255,159,10,0.4)" },
   low:    GRAY_ACTIVE,
@@ -37,7 +37,14 @@ const INACTIVE_CHIP = {
   border: "1px solid var(--border)",
 };
 
-export function TaskToolbar({ params, onChange, selectedCount, onBulkDelete }: Props) {
+const DIVIDER = (
+  <span
+    aria-hidden
+    style={{ width: "1px", height: "18px", background: "var(--border)", flexShrink: 0 }}
+  />
+);
+
+export function TaskToolbar({ params, onChange, selectedCount, onBulkDelete, onAdd }: Props) {
   const { t } = useT();
 
   const toggleStatus = (s: string) => {
@@ -58,19 +65,13 @@ export function TaskToolbar({ params, onChange, selectedCount, onBulkDelete }: P
   const priorityLabel = (p: string) =>
     ({ high: t.priorityHigh, medium: t.priorityMedium, low: t.priorityLow }[p] ?? p);
 
-  const statusChipStyle = (s: string, active: boolean) =>
-    active ? STATUS_ACTIVE[s] : INACTIVE_CHIP;
-
-  const priorityChipStyle = (p: string, active: boolean) =>
-    active ? PRIORITY_ACTIVE[p] : INACTIVE_CHIP;
-
   return (
     <div
-      className="flex flex-col gap-2 px-4 py-2.5 border-b"
+      className="flex items-center gap-2 px-4 py-2 border-b"
       style={{ background: "var(--bg-surface)", borderColor: "var(--border)" }}
     >
       {/* Search */}
-      <div className="relative">
+      <div className="relative" style={{ flex: "1 1 0", minWidth: 0 }}>
         <MagnifyingGlass
           size={14}
           className="absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none"
@@ -92,46 +93,59 @@ export function TaskToolbar({ params, onChange, selectedCount, onBulkDelete }: P
         />
       </div>
 
-      {/* Filter chips */}
-      <div className="flex items-center gap-2 flex-wrap">
-        <span className="text-xs" style={{ color: "var(--text-tertiary)" }}>
-          {t.filterStatus}:
-        </span>
+      {DIVIDER}
+
+      {/* Status chips */}
+      <div className="flex items-center gap-1 shrink-0">
         {STATUSES.map((s) => (
           <button
             key={s}
             onClick={() => toggleStatus(s)}
-            className="px-2.5 py-0.5 rounded-full text-xs font-medium transition-colors"
-            style={statusChipStyle(s, (params.statuses ?? []).includes(s))}
+            className="px-2.5 py-0.5 rounded-full text-xs font-medium transition-colors whitespace-nowrap"
+            style={(params.statuses ?? []).includes(s) ? STATUS_ACTIVE[s] : INACTIVE_CHIP}
           >
             {statusLabel(s)}
           </button>
         ))}
+      </div>
 
-        <span className="text-xs ml-2" style={{ color: "var(--text-tertiary)" }}>
-          {t.filterPriority}:
-        </span>
+      {DIVIDER}
+
+      {/* Priority chips */}
+      <div className="flex items-center gap-1 shrink-0">
         {PRIORITIES.map((p) => (
           <button
             key={p}
             onClick={() => togglePriority(p)}
-            className="px-2.5 py-0.5 rounded-full text-xs font-medium transition-colors"
-            style={priorityChipStyle(p, (params.priorities ?? []).includes(p))}
+            className="px-2.5 py-0.5 rounded-full text-xs font-medium transition-colors whitespace-nowrap"
+            style={(params.priorities ?? []).includes(p) ? PRIORITY_ACTIVE[p] : INACTIVE_CHIP}
           >
             {priorityLabel(p)}
           </button>
         ))}
-
-        {selectedCount > 0 && (
-          <button
-            onClick={onBulkDelete}
-            className="ml-auto px-3 py-1 rounded-lg text-xs font-medium transition-colors"
-            style={{ background: "var(--danger)", color: "var(--text-on-accent)" }}
-          >
-            {t.bulkDeleteBtn(selectedCount)}
-          </button>
-        )}
       </div>
+
+      {DIVIDER}
+
+      {/* Right actions: bulk delete (when selected) OR new task */}
+      {selectedCount > 0 ? (
+        <button
+          onClick={onBulkDelete}
+          className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap shrink-0"
+          style={{ background: "var(--danger)", color: "var(--text-on-accent)" }}
+        >
+          {t.bulkDeleteBtn(selectedCount)}
+        </button>
+      ) : (
+        <button
+          onClick={onAdd}
+          className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-medium whitespace-nowrap shrink-0"
+          style={{ background: "var(--accent)", color: "var(--text-on-accent)" }}
+        >
+          <Plus size={14} weight="bold" />
+          {t.addTask}
+        </button>
+      )}
     </div>
   );
 }

@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback } from "react";
-import { Sun, Moon, Monitor, Plus } from "@phosphor-icons/react";
+import { Sun, Moon, Monitor } from "@phosphor-icons/react";
 import { useT } from "./i18n";
 import { useTheme } from "./contexts/ThemeContext";
 import { TaskToolbar } from "./components/TaskToolbar";
@@ -12,6 +12,10 @@ import * as api from "./api";
 import type { Task, TaskPayload, ListParams, TaskPage } from "./types";
 
 const DEFAULT_PARAMS: ListParams = { page: 1, page_size: 20 };
+
+const THEME_CYCLE = ["light", "dark", "system"] as const;
+const THEME_ICONS = { light: Sun, dark: Moon, system: Monitor } as const;
+const THEME_NEXT_LABEL = { light: "dark", dark: "system", system: "light" } as const;
 
 export default function App() {
   const { t, lang, setLang } = useT();
@@ -40,7 +44,6 @@ export default function App() {
         const visible = new Set(result.items.map((task) => task.id));
         return new Set([...prev].filter((id) => visible.has(id)));
       });
-      // Keep detail panel in sync — refresh or close if task no longer visible
       setActiveTask((prev) =>
         prev ? (result.items.find((t) => t.id === prev.id) ?? null) : null
       );
@@ -81,7 +84,6 @@ export default function App() {
     setSelectedIds(allSelected ? new Set() : new Set(ids));
   };
 
-  // Toggle detail panel: click same row again to close
   const handleRowClick = (task: Task) => {
     setActiveTask((prev) => (prev?.id === task.id ? null : task));
   };
@@ -133,59 +135,58 @@ export default function App() {
     setSelectedIds(new Set());
   };
 
-  const THEME_ICONS = { light: Sun, dark: Moon, system: Monitor } as const;
+  const handleThemeCycle = () => {
+    const idx = THEME_CYCLE.indexOf(theme);
+    setTheme(THEME_CYCLE[(idx + 1) % THEME_CYCLE.length]);
+  };
 
-  const themeSegment = (["light", "dark", "system"] as const).map((th) => {
-    const Icon = THEME_ICONS[th];
-    return (
-      <button
-        key={th}
-        onClick={() => setTheme(th)}
-        title={{ light: t.themeLight, dark: t.themeDark, system: t.themeSystem }[th]}
-        className="px-2 py-1.5 transition-colors"
-        style={{
-          background: theme === th ? "var(--accent)" : "transparent",
-          color: theme === th ? "var(--text-on-accent)" : "var(--text-secondary)",
-        }}
-      >
-        <Icon size={15} weight={theme === th ? "fill" : "regular"} />
-      </button>
-    );
-  });
+  const ThemeIcon = THEME_ICONS[theme];
+  const themeLabels = { light: t.themeLight, dark: t.themeDark, system: t.themeSystem };
 
   return (
-    <div
-      className="flex flex-col h-screen"
-      style={{ background: "var(--bg-primary)" }}
-    >
-      {/* Header / title bar */}
+    <div className="flex flex-col h-screen" style={{ background: "var(--bg-primary)" }}>
+
+      {/* Custom title bar — draggable, overlays macOS traffic lights */}
       <header
-        className="px-4 flex items-center gap-3 border-b"
+        data-tauri-drag-region
+        className="flex items-center gap-3 border-b shrink-0"
         style={{
           height: "48px",
+          paddingLeft: "80px",   // space for macOS ● ● ● traffic lights
+          paddingRight: "12px",
           background: "var(--bg-surface)",
           borderColor: "var(--border)",
           boxShadow: "var(--shadow-sm)",
+          userSelect: "none",
         }}
       >
-        <h1 className="text-sm font-semibold" style={{ color: "var(--text-primary)" }}>
+        <h1
+          data-tauri-drag-region
+          className="text-sm font-semibold"
+          style={{ color: "var(--text-primary)" }}
+        >
           {t.appTitle}
         </h1>
-        <span className="text-xs" style={{ color: "var(--text-tertiary)" }}>
-          {page.total}
-        </span>
 
-        <div className="ml-auto flex items-center gap-2">
-          <div
-            className="flex rounded-lg overflow-hidden"
-            style={{ border: "1px solid var(--border)" }}
+        <div className="ml-auto flex items-center gap-1.5">
+          {/* Theme: single icon button, click to cycle light → dark → system */}
+          <button
+            onClick={handleThemeCycle}
+            title={`${themeLabels[theme]} → ${themeLabels[THEME_NEXT_LABEL[theme]]}`}
+            className="flex items-center justify-center w-8 h-7 rounded-md transition-colors"
+            style={{
+              background: "var(--bg-hover)",
+              border: "1px solid var(--border)",
+              color: "var(--text-secondary)",
+            }}
           >
-            {themeSegment}
-          </div>
+            <ThemeIcon size={15} weight="fill" />
+          </button>
 
+          {/* Language toggle */}
           <button
             onClick={() => setLang(lang === "zh" ? "en" : "zh")}
-            className="px-3 py-1 rounded-lg text-xs font-medium transition-colors"
+            className="px-2.5 py-1 rounded-md text-xs font-medium transition-colors"
             style={{
               background: "var(--bg-hover)",
               border: "1px solid var(--border)",
@@ -194,24 +195,16 @@ export default function App() {
           >
             {lang === "zh" ? "EN" : "中文"}
           </button>
-
-          <button
-            onClick={handleAdd}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-medium whitespace-nowrap"
-            style={{ background: "var(--accent)", color: "var(--text-on-accent)" }}
-          >
-            <Plus size={14} weight="bold" />
-            {t.addTask}
-          </button>
         </div>
       </header>
 
-      {/* Toolbar */}
+      {/* Toolbar: search + filter chips + new task, all in one row */}
       <TaskToolbar
         params={params}
         onChange={handleParamsChange}
         selectedCount={selectedIds.size}
         onBulkDelete={() => setBulkDeleteOpen(true)}
+        onAdd={handleAdd}
       />
 
       {/* Table + Detail panel side by side */}
@@ -237,7 +230,7 @@ export default function App() {
         />
       </div>
 
-      {/* Pagination */}
+      {/* Pagination — left side shows total count */}
       <Pagination
         total={page.total}
         page={page.page}

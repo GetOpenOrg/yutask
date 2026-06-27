@@ -53,6 +53,7 @@ export const en = {
   noDescription: "No description",
   overdue: "Overdue",
   dueToday: "Due today",
+  totalCount: (n: number) => `${n} items`,
 } as const;
 
 type MapToString<T> = {

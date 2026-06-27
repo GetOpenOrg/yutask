@@ -55,4 +55,5 @@ export const zh: Strings = {
   noDescription: "暂无描述",
   overdue: "已逾期",
   dueToday: "今天到期",
+  totalCount: (n: number) => `共 ${n} 条`,
 };

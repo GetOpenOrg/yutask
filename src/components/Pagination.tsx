@@ -33,7 +33,7 @@ export function Pagination({ total, page, pageSize, onChange }: Props) {
         color: "var(--text-secondary)",
       }}
     >
-      <span>{t.pageOf(page, totalPages)}</span>
+      <span style={{ color: "var(--text-tertiary)" }}>{t.totalCount(total)}</span>
 
       <div className="flex items-center gap-1">
         <button
