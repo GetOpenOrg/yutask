@@ -25,8 +25,9 @@ pub async fn list_tasks(
     let mut bind_values: Vec<String> = Vec::new();
 
     if let Some(ref s) = params.search {
-        conds.push("(title LIKE ? ESCAPE '\\' OR description LIKE ? ESCAPE '\\')".to_string());
+        conds.push("(title LIKE ? ESCAPE '\\' OR description LIKE ? ESCAPE '\\' OR tags LIKE ? ESCAPE '\\')".to_string());
         let pattern = format!("%{}%", escape_like(s));
+        bind_values.push(pattern.clone());
         bind_values.push(pattern.clone());
         bind_values.push(pattern);
     }
@@ -44,6 +45,19 @@ pub async fn list_tasks(
             let placeholders = priorities.iter().map(|_| "?").collect::<Vec<_>>().join(", ");
             conds.push(format!("priority IN ({})", placeholders));
             bind_values.extend(priorities.iter().cloned());
+        }
+    }
+
+    if let Some(ref tags) = params.tags {
+        if !tags.is_empty() {
+            let tag_conds: Vec<String> = tags
+                .iter()
+                .map(|_| "(',' || tags || ',') LIKE ?".to_string())
+                .collect();
+            conds.push(format!("({})", tag_conds.join(" OR ")));
+            for tag in tags {
+                bind_values.push(format!("%,{},%", tag));
+            }
         }
     }
 
@@ -117,8 +131,8 @@ pub async fn get_task_counts(
         Some(s) if !s.is_empty() => {
             let pattern = format!("%{}%", escape_like(s));
             (
-                "WHERE (title LIKE ? ESCAPE '\\' OR description LIKE ? ESCAPE '\\')".to_string(),
-                vec![pattern.clone(), pattern],
+                "WHERE (title LIKE ? ESCAPE '\\' OR description LIKE ? ESCAPE '\\' OR tags LIKE ? ESCAPE '\\')".to_string(),
+                vec![pattern.clone(), pattern.clone(), pattern],
             )
         }
         _ => (String::new(), vec![]),

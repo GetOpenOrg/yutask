@@ -64,6 +64,7 @@ pub struct ListParams {
     pub search: Option<String>,
     pub statuses: Option<Vec<String>>,   // multi-select
     pub priorities: Option<Vec<String>>, // multi-select
+    pub tags: Option<Vec<String>>,       // multi-select tag filter
     pub sort_by: Option<String>,         // "title"|"priority"|"due_date"|"created_at"
     pub sort_dir: Option<String>,        // "asc"|"desc"; None = no explicit sort
     pub page: Option<i64>,               // 1-based; default 1
