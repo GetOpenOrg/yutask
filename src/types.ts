@@ -1,0 +1,36 @@
+export interface Task {
+  id: number;
+  title: string;
+  description: string;
+  status: "todo" | "in_progress" | "done";
+  priority: "low" | "medium" | "high";
+  due_date: string | null;
+  tags: string[];
+  created_at: string;
+}
+
+export interface TaskPayload {
+  title: string;
+  description: string;
+  status: "todo" | "in_progress" | "done";
+  priority: "low" | "medium" | "high";
+  due_date: string | null;
+  tags: string[];
+}
+
+export interface ListParams {
+  search?: string;
+  statuses?: string[];
+  priorities?: string[];
+  sort_by?: string;
+  sort_dir?: "asc" | "desc";
+  page?: number;
+  page_size?: number;
+}
+
+export interface TaskPage {
+  items: Task[];
+  total: number;
+  page: number;
+  page_size: number;
+}
