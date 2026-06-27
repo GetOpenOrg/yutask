@@ -55,7 +55,14 @@ export function TaskTable({
   const { t } = useT();
   const allSelected = tasks.length > 0 && tasks.every((r) => selectedIds.has(r.id));
   const selectAllRef = useRef<HTMLInputElement>(null);
-  const [colWidths, setColWidths] = useState<Record<string, number>>(DEFAULT_WIDTHS);
+  const [colWidths, setColWidths] = useState<Record<string, number>>(() => {
+    try {
+      const saved = localStorage.getItem("task-col-widths");
+      return saved ? { ...DEFAULT_WIDTHS, ...JSON.parse(saved) } : DEFAULT_WIDTHS;
+    } catch {
+      return DEFAULT_WIDTHS;
+    }
+  });
   const [dragging, setDragging] = useState(false);
 
   useEffect(() => {
@@ -84,6 +91,11 @@ export function TaskTable({
       document.body.style.userSelect = "";
       document.removeEventListener("mousemove", onMove);
       document.removeEventListener("mouseup", onUp);
+      // Persist final widths after drag ends
+      setColWidths((prev) => {
+        try { localStorage.setItem("task-col-widths", JSON.stringify(prev)); } catch {}
+        return prev;
+      });
     };
     document.addEventListener("mousemove", onMove);
     document.addEventListener("mouseup", onUp);
