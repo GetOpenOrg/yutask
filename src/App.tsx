@@ -149,48 +149,54 @@ export default function App() {
       {/* Custom title bar — draggable, overlays macOS traffic lights */}
       <header
         data-tauri-drag-region
-        className="flex items-center gap-3 border-b shrink-0"
+        className="relative border-b shrink-0"
         style={{
-          height: "48px",
-          paddingLeft: "80px",   // space for macOS ● ● ● traffic lights
-          paddingRight: "12px",
+          height: "36px",
           background: "var(--bg-surface)",
           borderColor: "var(--border)",
           boxShadow: "var(--shadow-sm)",
           userSelect: "none",
         }}
       >
-        <h1
+        {/* Title — absolutely centered so it doesn't shift with left/right content */}
+        <div
           data-tauri-drag-region
-          className="text-sm font-semibold"
-          style={{ color: "var(--text-primary)" }}
+          className="absolute inset-0 flex items-center justify-center pointer-events-none"
         >
-          {t.appTitle}
-        </h1>
+          <h1 className="text-xs font-semibold" style={{ color: "var(--text-primary)" }}>
+            {t.appTitle}
+          </h1>
+        </div>
 
-        <div className="ml-auto flex items-center gap-1.5">
-          {/* Theme: single icon button, click to cycle light → dark → system */}
+        {/* Right controls — compact */}
+        <div
+          className="absolute right-2 inset-y-0 flex items-center gap-1"
+          style={{ zIndex: 1 }}
+        >
           <button
             onClick={handleThemeCycle}
             title={`${themeLabels[theme]} → ${themeLabels[THEME_NEXT_LABEL[theme]]}`}
-            className="flex items-center justify-center w-8 h-7 rounded-md transition-colors"
+            className="flex items-center justify-center rounded transition-colors"
             style={{
+              width: "24px",
+              height: "22px",
               background: "var(--bg-hover)",
               border: "1px solid var(--border)",
-              color: "var(--text-secondary)",
+              color: "var(--text-tertiary)",
             }}
           >
-            <ThemeIcon size={15} weight="fill" />
+            <ThemeIcon size={12} weight="fill" />
           </button>
 
-          {/* Language toggle */}
           <button
             onClick={() => setLang(lang === "zh" ? "en" : "zh")}
-            className="px-2.5 py-1 rounded-md text-xs font-medium transition-colors"
+            className="flex items-center justify-center rounded text-xs font-medium transition-colors"
             style={{
+              height: "22px",
+              padding: "0 6px",
               background: "var(--bg-hover)",
               border: "1px solid var(--border)",
-              color: "var(--text-secondary)",
+              color: "var(--text-tertiary)",
             }}
           >
             {lang === "zh" ? "EN" : "中文"}
