@@ -104,7 +104,7 @@
 |------|------|--------|------|
 | 📋 | Rust 枚举约束 status/priority | 中 | 替换 `String` 字段为 serde enum，编译期类型安全 |
 | 📋 | 结构化 AppError 替代 String | 中 | `AppError { code, message }` enum，前端按 code 区分处理 |
-| 📋 | sqlx 正式迁移版本管理 | 中 | 切换为 `sqlx::migrate!()` + `migrations/` 目录方案 |
+| 💡 | sqlx 正式迁移版本管理 | 低 | 切换为 `sqlx::migrate!()` + `migrations/` 目录方案（当前 schema 已稳定，暂缓） |
 | 📋 | 单元测试：Rust 命令 | 中 | 用 sqlx test + in-memory SQLite 覆盖 CRUD 命令 |
 
 ---
