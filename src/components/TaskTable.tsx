@@ -35,6 +35,9 @@ const DEFAULT_WIDTHS: Record<string, number> = {
   actions:     76,
 };
 
+// Only these columns are user-resizable; others have fixed predictable content
+const RESIZABLE_COLS = new Set(["title", "description", "tags"]);
+
 const STATUS_STYLE: Record<string, React.CSSProperties> = {
   todo:        { background: "rgba(142,142,147,0.15)", color: "var(--text-secondary)" },
   in_progress: { background: "rgba(10,132,255,0.12)",  color: "var(--accent)" },
@@ -91,9 +94,14 @@ export function TaskTable({
       document.body.style.userSelect = "";
       document.removeEventListener("mousemove", onMove);
       document.removeEventListener("mouseup", onUp);
-      // Persist final widths after drag ends
+      // Persist only resizable column widths after drag ends
       setColWidths((prev) => {
-        try { localStorage.setItem("task-col-widths", JSON.stringify(prev)); } catch {}
+        try {
+          const toSave = Object.fromEntries(
+            Object.entries(prev).filter(([k]) => RESIZABLE_COLS.has(k))
+          );
+          localStorage.setItem("task-col-widths", JSON.stringify(toSave));
+        } catch {}
         return prev;
       });
     };
@@ -127,14 +135,14 @@ export function TaskTable({
   };
 
   const columns = [
-    { key: "id",          label: t.colId,          sortable: true,  resize: true  },
+    { key: "id",          label: t.colId,          sortable: true,  resize: false },
     { key: "title",       label: t.colTitle,       sortable: true,  resize: true  },
     { key: "description", label: t.colDescription, sortable: false, resize: true  },
-    { key: "status",      label: t.colStatus,      sortable: false, resize: true  },
-    { key: "priority",    label: t.colPriority,    sortable: true,  resize: true  },
-    { key: "due_date",    label: t.colDueDate,     sortable: true,  resize: true  },
+    { key: "status",      label: t.colStatus,      sortable: false, resize: false },
+    { key: "priority",    label: t.colPriority,    sortable: true,  resize: false },
+    { key: "due_date",    label: t.colDueDate,     sortable: true,  resize: false },
     { key: "tags",        label: t.colTags,        sortable: false, resize: true  },
-    { key: "created_at",  label: t.colCreatedAt,   sortable: true,  resize: true  },
+    { key: "created_at",  label: t.colCreatedAt,   sortable: true,  resize: false },
     { key: "actions",     label: t.colActions,     sortable: false, resize: false },
   ];
 
