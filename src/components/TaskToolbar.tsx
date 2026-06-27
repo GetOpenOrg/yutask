@@ -211,6 +211,7 @@ export function TaskToolbar({ params, onChange, selectedCount, counts, onBulkDel
           {DIVIDER}
           <button
             onClick={onBulkArchive}
+            title="设为已归档"
             className="flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium whitespace-nowrap shrink-0"
             style={{ background: "var(--fill-gray)", color: "var(--text-secondary)", border: "1px solid var(--border)" }}
           >
