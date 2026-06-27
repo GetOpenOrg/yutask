@@ -25,6 +25,20 @@ interface Props {
 
 const SORTABLE_COLUMNS = ["id", "title", "priority", "due_date", "created_at"];
 
+function todayStr(): string {
+  const d = new Date();
+  const pad = (n: number) => String(n).padStart(2, "0");
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+}
+
+function dueDateStyle(due: string | null | undefined): React.CSSProperties {
+  if (!due) return { color: "var(--text-secondary)" };
+  const today = todayStr();
+  if (due < today) return { color: "var(--danger)", fontWeight: 500 };
+  if (due === today) return { color: "var(--warning)", fontWeight: 500 };
+  return { color: "var(--text-secondary)" };
+}
+
 const DEFAULT_WIDTHS: Record<string, number> = {
   id:          52,
   title:      180,
@@ -301,7 +315,7 @@ export function TaskTable({
                   {/* Due date */}
                   <td
                     className="px-4 py-2.5 align-middle text-sm whitespace-nowrap"
-                    style={{ ...tdStyle, color: "var(--text-secondary)" }}
+                    style={{ ...tdStyle, ...dueDateStyle(task.due_date) }}
                   >
                     {task.due_date ?? t.noDueDate}
                   </td>

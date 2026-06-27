@@ -1,3 +1,4 @@
+import { useState, useEffect, useRef } from "react";
 import { MagnifyingGlass, Plus } from "@phosphor-icons/react";
 import { useT } from "../i18n";
 import type { ListParams, TaskCounts } from "../types";
@@ -33,6 +34,23 @@ const DIVIDER = (
 
 export function TaskToolbar({ params, onChange, selectedCount, counts, onBulkDelete, onAdd, selectedTags, onTagRemove }: Props) {
   const { t } = useT();
+  const [searchValue, setSearchValue] = useState(params.search ?? "");
+  const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  // Sync when parent resets search externally (e.g. clearing all filters)
+  useEffect(() => {
+    setSearchValue(params.search ?? "");
+  }, [params.search]);
+
+  useEffect(() => () => { if (debounceRef.current) clearTimeout(debounceRef.current); }, []);
+
+  const handleSearchChange = (value: string) => {
+    setSearchValue(value);
+    if (debounceRef.current) clearTimeout(debounceRef.current);
+    debounceRef.current = setTimeout(() => {
+      onChange({ ...params, search: value || undefined, page: 1 });
+    }, 300);
+  };
 
   const toggleStatus = (s: string) => {
     const cur = params.statuses ?? [];
@@ -67,10 +85,8 @@ export function TaskToolbar({ params, onChange, selectedCount, counts, onBulkDel
         <input
           type="search"
           placeholder={t.search}
-          value={params.search ?? ""}
-          onChange={(e) =>
-            onChange({ ...params, search: e.target.value || undefined, page: 1 })
-          }
+          value={searchValue}
+          onChange={(e) => handleSearchChange(e.target.value)}
           className="w-full pl-8 pr-3 py-1.5 rounded-lg text-sm outline-none"
           style={{
             background: "var(--bg-primary)",
