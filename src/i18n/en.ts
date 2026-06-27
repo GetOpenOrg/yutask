@@ -50,6 +50,9 @@ export const en = {
   themeDark: "Dark",
   themeSystem: "System",
   language: "Language",
+  noDescription: "No description",
+  overdue: "Overdue",
+  dueToday: "Due today",
 } as const;
 
 type MapToString<T> = {

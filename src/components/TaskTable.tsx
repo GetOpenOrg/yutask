@@ -11,7 +11,9 @@ interface Props {
   tasks: Task[];
   params: ListParams;
   selectedIds: Set<number>;
+  activeTaskId?: number;
   onSortChange: (field: string) => void;
+  onRowClick: (task: Task) => void;
   onToggleSelect: (id: number) => void;
   onToggleAll: (ids: number[]) => void;
   onEdit: (task: Task) => void;
@@ -37,7 +39,9 @@ export function TaskTable({
   tasks,
   params,
   selectedIds,
+  activeTaskId,
   onSortChange,
+  onRowClick,
   onToggleSelect,
   onToggleAll,
   onEdit,
@@ -98,7 +102,7 @@ export function TaskTable({
   ];
 
   return (
-    <div className="flex-1 overflow-auto">
+    <div className="flex-1 min-w-0 overflow-auto">
       <table className="w-full border-collapse" style={{ background: "var(--bg-surface)" }}>
         <thead className="sticky top-0 z-10">
           <tr>
@@ -160,15 +164,24 @@ export function TaskTable({
           ) : (
             tasks.map((task) => {
               const selected = selectedIds.has(task.id);
+              const active = task.id === activeTaskId;
+              const rowBg = active
+                ? "rgba(10,132,255,0.10)"
+                : selected
+                ? "rgba(10,132,255,0.06)"
+                : "var(--bg-surface)";
               return (
                 <tr
                   key={task.id}
-                  style={{
-                    background: selected ? "rgba(10,132,255,0.06)" : "var(--bg-surface)",
-                  }}
-                  className="transition-colors hover:opacity-90"
+                  onClick={() => onRowClick(task)}
+                  style={{ background: rowBg }}
+                  className="cursor-pointer transition-colors hover:opacity-90"
                 >
-                  <td className="px-3 py-2.5" style={tdStyle}>
+                  <td
+                    className="px-3 py-2.5"
+                    style={tdStyle}
+                    onClick={(e) => e.stopPropagation()}
+                  >
                     <input
                       type="checkbox"
                       checked={selected}
@@ -239,7 +252,11 @@ export function TaskTable({
                   >
                     {task.created_at.slice(0, 10)}
                   </td>
-                  <td className="px-4 py-2.5" style={tdStyle}>
+                  <td
+                    className="px-4 py-2.5"
+                    style={tdStyle}
+                    onClick={(e) => e.stopPropagation()}
+                  >
                     <div className="flex gap-1">
                       <button
                         onClick={() => onEdit(task)}

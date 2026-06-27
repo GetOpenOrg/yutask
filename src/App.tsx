@@ -4,6 +4,7 @@ import { useT } from "./i18n";
 import { useTheme } from "./contexts/ThemeContext";
 import { TaskToolbar } from "./components/TaskToolbar";
 import { TaskTable } from "./components/TaskTable";
+import { TaskDetailPanel } from "./components/TaskDetailPanel";
 import { TaskFormModal } from "./components/TaskFormModal";
 import { ConfirmDialog } from "./components/ConfirmDialog";
 import { Pagination } from "./components/Pagination";
@@ -19,6 +20,7 @@ export default function App() {
   const [params, setParams] = useState<ListParams>(DEFAULT_PARAMS);
   const [loading, setLoading] = useState(false);
   const [selectedIds, setSelectedIds] = useState<Set<number>>(new Set());
+  const [activeTask, setActiveTask] = useState<Task | null>(null);
   const [editingTask, setEditingTask] = useState<Task | null>(null);
   const [modalOpen, setModalOpen] = useState(false);
   const [deletingTask, setDeletingTask] = useState<Task | null>(null);
@@ -38,6 +40,10 @@ export default function App() {
         const visible = new Set(result.items.map((task) => task.id));
         return new Set([...prev].filter((id) => visible.has(id)));
       });
+      // Keep detail panel in sync — refresh or close if task no longer visible
+      setActiveTask((prev) =>
+        prev ? (result.items.find((t) => t.id === prev.id) ?? null) : null
+      );
     } catch (err) {
       console.error(err);
     } finally {
@@ -73,6 +79,11 @@ export default function App() {
   const handleToggleAll = (ids: number[]) => {
     const allSelected = ids.every((id) => selectedIds.has(id));
     setSelectedIds(allSelected ? new Set() : new Set(ids));
+  };
+
+  // Toggle detail panel: click same row again to close
+  const handleRowClick = (task: Task) => {
+    setActiveTask((prev) => (prev?.id === task.id ? null : task));
   };
 
   const handleAdd = () => { setEditingTask(null); setModalOpen(true); };
@@ -165,7 +176,6 @@ export default function App() {
         </span>
 
         <div className="ml-auto flex items-center gap-2">
-          {/* Theme segmented control */}
           <div
             className="flex rounded-lg overflow-hidden"
             style={{ border: "1px solid var(--border)" }}
@@ -173,7 +183,6 @@ export default function App() {
             {themeSegment}
           </div>
 
-          {/* Language toggle */}
           <button
             onClick={() => setLang(lang === "zh" ? "en" : "zh")}
             className="px-3 py-1 rounded-lg text-xs font-medium transition-colors"
@@ -186,7 +195,6 @@ export default function App() {
             {lang === "zh" ? "EN" : "中文"}
           </button>
 
-          {/* New task */}
           <button
             onClick={handleAdd}
             className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-medium whitespace-nowrap"
@@ -198,7 +206,7 @@ export default function App() {
         </div>
       </header>
 
-      {/* Toolbar: search + filter chips */}
+      {/* Toolbar */}
       <TaskToolbar
         params={params}
         onChange={handleParamsChange}
@@ -206,18 +214,28 @@ export default function App() {
         onBulkDelete={() => setBulkDeleteOpen(true)}
       />
 
-      {/* Table */}
-      <TaskTable
-        tasks={page.items}
-        params={params}
-        selectedIds={selectedIds}
-        onSortChange={handleSortChange}
-        onToggleSelect={handleToggleSelect}
-        onToggleAll={handleToggleAll}
-        onEdit={handleEdit}
-        onDelete={setDeletingTask}
-        loading={loading}
-      />
+      {/* Table + Detail panel side by side */}
+      <div className="flex flex-1 min-h-0">
+        <TaskTable
+          tasks={page.items}
+          params={params}
+          selectedIds={selectedIds}
+          activeTaskId={activeTask?.id}
+          onSortChange={handleSortChange}
+          onRowClick={handleRowClick}
+          onToggleSelect={handleToggleSelect}
+          onToggleAll={handleToggleAll}
+          onEdit={handleEdit}
+          onDelete={setDeletingTask}
+          loading={loading}
+        />
+        <TaskDetailPanel
+          task={activeTask}
+          onClose={() => setActiveTask(null)}
+          onEdit={handleEdit}
+          onDelete={setDeletingTask}
+        />
+      </div>
 
       {/* Pagination */}
       <Pagination

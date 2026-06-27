@@ -52,4 +52,7 @@ export const zh: Strings = {
   themeDark: "深色",
   themeSystem: "跟随系统",
   language: "语言",
+  noDescription: "暂无描述",
+  overdue: "已逾期",
+  dueToday: "今天到期",
 };
