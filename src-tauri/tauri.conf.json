@@ -12,9 +12,12 @@
   "app": {
     "windows": [
       {
-        "title": "tauri-sqlite-table",
-        "width": 800,
-        "height": 600
+        "title": "Task Manager",
+        "width": 1200,
+        "height": 750,
+        "minWidth": 900,
+        "minHeight": 580,
+        "center": true
       }
     ],
     "security": {
