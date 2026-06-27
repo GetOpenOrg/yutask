@@ -12,10 +12,11 @@ interface Props {
   onClose: () => void;
   onEdit: (task: Task) => void;
   onDelete: (task: Task) => void;
+  onTagClick?: (tag: string) => void;
 }
 
 
-export function TaskDetailPanel({ task, onClose, onEdit, onDelete }: Props) {
+export function TaskDetailPanel({ task, onClose, onEdit, onDelete, onTagClick }: Props) {
   const { t } = useT();
 
   const today = new Date().toISOString().slice(0, 10);
@@ -153,8 +154,13 @@ export function TaskDetailPanel({ task, onClose, onEdit, onDelete }: Props) {
                   {task.tags.map((tag, i) => (
                     <span
                       key={`${i}-${tag}`}
+                      onClick={() => onTagClick?.(tag)}
                       className="inline-flex px-2 py-0.5 rounded text-xs"
-                      style={{ background: "var(--fill-accent)", color: "var(--accent)" }}
+                      style={{
+                        background: "var(--fill-accent)",
+                        color: "var(--accent)",
+                        cursor: onTagClick ? "pointer" : "default",
+                      }}
                     >
                       {tag}
                     </span>

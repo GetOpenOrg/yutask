@@ -123,6 +123,19 @@ export default function App() {
     setActiveTask((prev) => (prev?.id === task.id ? null : task));
   };
 
+  const handleTagClick = (tag: string) => {
+    setParams((prev) => {
+      const current = prev.tags ?? [];
+      const next = current.includes(tag)
+        ? current.filter((t) => t !== tag)
+        : [...current, tag];
+      return { ...prev, tags: next.length ? next : undefined, page: 1 };
+    });
+    setSelectedIds(new Set());
+  };
+
+  const handleTagRemove = (tag: string) => handleTagClick(tag);
+
   const handleAdd = () => { setEditingTask(null); setModalOpen(true); };
   const handleEdit = (task: Task) => { setEditingTask(task); setModalOpen(true); };
 
@@ -251,6 +264,8 @@ export default function App() {
         counts={counts}
         onBulkDelete={() => setBulkDeleteOpen(true)}
         onAdd={handleAdd}
+        selectedTags={params.tags}
+        onTagRemove={handleTagRemove}
       />
 
       {/* Table + Detail panel side by side */}
@@ -267,12 +282,14 @@ export default function App() {
           onEdit={handleEdit}
           onDelete={setDeletingTask}
           loading={loading}
+          onTagClick={handleTagClick}
         />
         <TaskDetailPanel
           task={activeTask}
           onClose={() => setActiveTask(null)}
           onEdit={handleEdit}
           onDelete={setDeletingTask}
+          onTagClick={handleTagClick}
         />
       </div>
 

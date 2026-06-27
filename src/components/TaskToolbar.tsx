@@ -10,6 +10,8 @@ interface Props {
   counts: TaskCounts;
   onBulkDelete: () => void;
   onAdd: () => void;
+  selectedTags?: string[];
+  onTagRemove: (tag: string) => void;
 }
 
 const STATUSES = ["todo", "in_progress", "done"] as const;
@@ -29,7 +31,7 @@ const DIVIDER = (
   />
 );
 
-export function TaskToolbar({ params, onChange, selectedCount, counts, onBulkDelete, onAdd }: Props) {
+export function TaskToolbar({ params, onChange, selectedCount, counts, onBulkDelete, onAdd, selectedTags, onTagRemove }: Props) {
   const { t } = useT();
 
   const toggleStatus = (s: string) => {
@@ -129,6 +131,28 @@ export function TaskToolbar({ params, onChange, selectedCount, counts, onBulkDel
           );
         })}
       </div>
+
+      {(selectedTags?.length ?? 0) > 0 && (
+        <>
+          {DIVIDER}
+          {selectedTags!.map((tag) => (
+            <button
+              key={tag}
+              onClick={() => onTagRemove(tag)}
+              className="flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium transition-colors"
+              style={{
+                background: "var(--fill-accent)",
+                color: "var(--accent)",
+                border: "1px solid var(--fill-blue-border)",
+                height: 24,
+              }}
+            >
+              <span>#{tag}</span>
+              <span style={{ opacity: 0.7, fontSize: 10 }}>×</span>
+            </button>
+          ))}
+        </>
+      )}
 
       {DIVIDER}
 

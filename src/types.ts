@@ -22,6 +22,7 @@ export interface ListParams {
   search?: string;
   statuses?: string[];
   priorities?: string[];
+  tags?: string[];
   sort_by?: string;
   sort_dir?: "asc" | "desc";
   page?: number;

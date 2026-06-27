@@ -20,6 +20,7 @@ interface Props {
   onEdit: (task: Task) => void;
   onDelete: (task: Task) => void;
   loading: boolean;
+  onTagClick?: (tag: string) => void;
 }
 
 const SORTABLE_COLUMNS = ["id", "title", "priority", "due_date", "created_at"];
@@ -43,7 +44,7 @@ const RESIZABLE_COLS = new Set(["title", "description", "tags"]);
 export function TaskTable({
   tasks, params, selectedIds, activeTaskId,
   onSortChange, onRowClick, onToggleSelect, onToggleAll,
-  onEdit, onDelete, loading,
+  onEdit, onDelete, loading, onTagClick,
 }: Props) {
   const { t } = useT();
   const allSelected = tasks.length > 0 && tasks.every((r) => selectedIds.has(r.id));
@@ -311,8 +312,13 @@ export function TaskTable({
                       {task.tags.map((tag, i) => (
                         <span
                           key={`${i}-${tag}`}
+                          onClick={(e) => { e.stopPropagation(); onTagClick?.(tag); }}
                           className="inline-flex px-1.5 py-0.5 rounded text-xs whitespace-nowrap"
-                          style={{ background: "var(--fill-accent)", color: "var(--accent)" }}
+                          style={{
+                            background: "var(--fill-accent)",
+                            color: "var(--accent)",
+                            cursor: onTagClick ? "pointer" : "default",
+                          }}
                         >
                           {tag}
                         </span>
