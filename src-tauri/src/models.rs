@@ -1,0 +1,79 @@
+use serde::{Deserialize, Serialize};
+
+/// Raw SQLite row — never leaves the backend
+#[derive(Debug, sqlx::FromRow)]
+pub struct TaskRow {
+    pub id: i64,
+    pub title: String,
+    pub description: String,
+    pub status: String,
+    pub priority: String,
+    pub due_date: Option<String>,
+    pub tags: String, // comma-separated "work,urgent"
+    pub created_at: String,
+}
+
+/// Serialized to frontend — tags as Vec
+#[derive(Debug, Serialize, Clone)]
+pub struct Task {
+    pub id: i64,
+    pub title: String,
+    pub description: String,
+    pub status: String,
+    pub priority: String,
+    pub due_date: Option<String>,
+    pub tags: Vec<String>,
+    pub created_at: String,
+}
+
+impl From<TaskRow> for Task {
+    fn from(row: TaskRow) -> Self {
+        Task {
+            id: row.id,
+            title: row.title,
+            description: row.description,
+            status: row.status,
+            priority: row.priority,
+            due_date: row.due_date,
+            tags: row
+                .tags
+                .split(',')
+                .filter(|s| !s.is_empty())
+                .map(String::from)
+                .collect(),
+            created_at: row.created_at,
+        }
+    }
+}
+
+/// Deserialized from frontend for create/update
+#[derive(Debug, Deserialize)]
+pub struct TaskPayload {
+    pub title: String,
+    pub description: String,
+    pub status: String,   // "todo" | "in_progress" | "done"
+    pub priority: String, // "low" | "medium" | "high"
+    pub due_date: Option<String>,
+    pub tags: Vec<String>,
+}
+
+/// Query parameters for list_tasks
+#[derive(Debug, Deserialize)]
+pub struct ListParams {
+    pub search: Option<String>,
+    pub statuses: Option<Vec<String>>,   // multi-select
+    pub priorities: Option<Vec<String>>, // multi-select
+    pub sort_by: Option<String>,         // "title"|"priority"|"due_date"|"created_at"
+    pub sort_dir: Option<String>,        // "asc"|"desc"; None = no explicit sort
+    pub page: Option<i64>,               // 1-based; default 1
+    pub page_size: Option<i64>,          // default 20
+}
+
+/// Paginated response sent to frontend
+#[derive(Debug, Serialize)]
+pub struct TaskPage {
+    pub items: Vec<Task>,
+    pub total: i64,
+    pub page: i64,
+    pub page_size: i64,
+}
