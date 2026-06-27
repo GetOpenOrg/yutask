@@ -50,14 +50,13 @@ pub async fn list_tasks(
 
     if let Some(ref tags) = params.tags {
         if !tags.is_empty() {
+            // Exact match via json_each — works with JSON array storage
             let tag_conds: Vec<String> = tags
                 .iter()
-                .map(|_| "(',' || tags || ',') LIKE ?".to_string())
+                .map(|_| "EXISTS (SELECT 1 FROM json_each(tags) WHERE value = ?)".to_string())
                 .collect();
             conds.push(format!("({})", tag_conds.join(" OR ")));
-            for tag in tags {
-                bind_values.push(format!("%,{},%", tag));
-            }
+            bind_values.extend(tags.iter().cloned());
         }
     }
 
@@ -178,7 +177,7 @@ pub async fn create_task(
     pool: State<'_, SqlitePool>,
     payload: TaskPayload,
 ) -> Result<Task, String> {
-    let tags = payload.tags.join(",");
+    let tags = serde_json::to_string(&payload.tags).unwrap_or_else(|_| "[]".to_string());
     let created_at = Utc::now().to_rfc3339();
 
     let id = sqlx::query(
@@ -212,7 +211,7 @@ pub async fn update_task(
     id: i64,
     payload: TaskPayload,
 ) -> Result<Task, String> {
-    let tags = payload.tags.join(",");
+    let tags = serde_json::to_string(&payload.tags).unwrap_or_else(|_| "[]".to_string());
 
     sqlx::query(
         "UPDATE tasks

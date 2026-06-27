@@ -3,6 +3,7 @@ use sqlx::{
     SqlitePool,
 };
 use std::{fs, path::Path, str::FromStr};
+use serde_json;
 
 pub async fn create_pool(db_path: &str) -> Result<SqlitePool, sqlx::Error> {
     if let Some(parent) = Path::new(db_path).parent() {
@@ -33,7 +34,7 @@ async fn migrate(pool: &SqlitePool) -> Result<(), sqlx::Error> {
             status      TEXT    NOT NULL DEFAULT 'todo',
             priority    TEXT    NOT NULL DEFAULT 'medium',
             due_date    TEXT,
-            tags        TEXT    NOT NULL DEFAULT '',
+            tags        TEXT    NOT NULL DEFAULT '[]',
             created_at  TEXT    NOT NULL
         )",
     )
@@ -51,5 +52,27 @@ async fn migrate(pool: &SqlitePool) -> Result<(), sqlx::Error> {
     sqlx::query("CREATE INDEX IF NOT EXISTS idx_tasks_created_at ON tasks(created_at)")
         .execute(pool)
         .await?;
+
+    // Migrate tags from comma-separated to JSON array for any existing rows
+    let rows: Vec<(i64, String)> = sqlx::query_as::<_, (i64, String)>(
+        "SELECT id, tags FROM tasks WHERE tags NOT LIKE '[%]'",
+    )
+    .fetch_all(pool)
+    .await?;
+
+    for (id, tags_str) in rows {
+        let tags: Vec<String> = if tags_str.is_empty() {
+            vec![]
+        } else {
+            tags_str.split(',').filter(|s| !s.is_empty()).map(String::from).collect()
+        };
+        let json = serde_json::to_string(&tags).unwrap_or_else(|_| "[]".to_string());
+        sqlx::query("UPDATE tasks SET tags = ? WHERE id = ?")
+            .bind(&json)
+            .bind(id)
+            .execute(pool)
+            .await?;
+    }
+
     Ok(())
 }

@@ -10,7 +10,7 @@ pub struct TaskRow {
     pub status: String,
     pub priority: String,
     pub due_date: Option<String>,
-    pub tags: String, // comma-separated "work,urgent"
+    pub tags: String, // JSON array ["work","urgent"]
     pub created_at: String,
 }
 
@@ -36,12 +36,10 @@ impl From<TaskRow> for Task {
             status: row.status,
             priority: row.priority,
             due_date: row.due_date,
-            tags: row
-                .tags
-                .split(',')
-                .filter(|s| !s.is_empty())
-                .map(String::from)
-                .collect(),
+            tags: serde_json::from_str::<Vec<String>>(&row.tags).unwrap_or_else(|_| {
+                // Fallback for any unconverted legacy rows
+                row.tags.split(',').filter(|s| !s.is_empty()).map(String::from).collect()
+            }),
             created_at: row.created_at,
         }
     }
