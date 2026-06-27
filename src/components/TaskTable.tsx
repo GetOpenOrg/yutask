@@ -161,7 +161,7 @@ export function TaskTable({
         <thead className="sticky top-0 z-10">
           <tr>
             {/* Checkbox header — no resize */}
-            <th className="px-3 py-2.5 align-middle" style={thStyle}>
+            <th className="px-3 py-2.5 align-middle text-left" style={thStyle}>
               <input
                 ref={selectAllRef}
                 type="checkbox"
