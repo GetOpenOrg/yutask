@@ -161,7 +161,7 @@ export function TaskTable({
         <thead className="sticky top-0 z-10">
           <tr>
             {/* Checkbox header — no resize */}
-            <th className="px-3 py-2" style={thStyle}>
+            <th className="px-3 py-2.5 align-middle" style={thStyle}>
               <input
                 ref={selectAllRef}
                 type="checkbox"
@@ -244,7 +244,7 @@ export function TaskTable({
                 >
                   {/* Checkbox */}
                   <td
-                    className="px-3 py-2.5"
+                    className="px-3 py-2.5 align-middle"
                     style={tdStyle}
                     onClick={(e) => e.stopPropagation()}
                   >
@@ -258,27 +258,29 @@ export function TaskTable({
 
                   {/* ID */}
                   <td
-                    className="px-4 py-2.5 text-xs tabular-nums truncate"
+                    className="px-4 py-2.5 align-top text-xs tabular-nums truncate"
                     style={{ ...tdStyle, color: "var(--text-tertiary)" }}
                   >
                     {task.id}
                   </td>
 
                   {/* Title */}
-                  <td className="px-4 py-2.5 truncate font-medium text-sm" style={tdStyle}>
+                  <td className="px-4 py-2.5 align-top truncate font-medium text-sm" style={tdStyle}>
                     {task.title}
                   </td>
 
-                  {/* Description */}
+                  {/* Description — 2-line clamp, wraps within column width */}
                   <td
-                    className="px-4 py-2.5 truncate text-sm"
+                    className="px-4 py-2.5 align-top text-sm"
                     style={{ ...tdStyle, color: "var(--text-secondary)" }}
                   >
-                    {task.description || "—"}
+                    <span className="line-clamp-2 break-words">
+                      {task.description || "—"}
+                    </span>
                   </td>
 
                   {/* Status */}
-                  <td className="px-4 py-2.5" style={tdStyle}>
+                  <td className="px-4 py-2.5 align-top" style={tdStyle}>
                     <span
                       className="inline-flex px-2 py-0.5 rounded-full text-xs font-medium"
                       style={STATUS_STYLE[task.status] ?? { background: "transparent", color: "var(--text-secondary)" }}
@@ -288,7 +290,7 @@ export function TaskTable({
                   </td>
 
                   {/* Priority */}
-                  <td className="px-4 py-2.5" style={tdStyle}>
+                  <td className="px-4 py-2.5 align-top" style={tdStyle}>
                     <span
                       className="inline-flex px-2 py-0.5 rounded-full text-xs font-medium"
                       style={PRIORITY_STYLE[task.priority] ?? { background: "transparent", color: "var(--text-secondary)" }}
@@ -299,14 +301,14 @@ export function TaskTable({
 
                   {/* Due date */}
                   <td
-                    className="px-4 py-2.5 text-sm whitespace-nowrap truncate"
+                    className="px-4 py-2.5 align-top text-sm whitespace-nowrap"
                     style={{ ...tdStyle, color: "var(--text-secondary)" }}
                   >
                     {task.due_date ?? t.noDueDate}
                   </td>
 
                   {/* Tags */}
-                  <td className="px-4 py-2.5" style={tdStyle}>
+                  <td className="px-4 py-2.5 align-top" style={tdStyle}>
                     <div className="flex flex-wrap gap-1 overflow-hidden">
                       {task.tags.map((tag, i) => (
                         <span
@@ -322,7 +324,7 @@ export function TaskTable({
 
                   {/* Created at */}
                   <td
-                    className="px-4 py-2.5 text-xs whitespace-nowrap truncate"
+                    className="px-4 py-2.5 align-top text-xs whitespace-nowrap truncate"
                     style={{ ...tdStyle, color: "var(--text-tertiary)" }}
                   >
                     {task.created_at.slice(0, 10)}
@@ -330,7 +332,7 @@ export function TaskTable({
 
                   {/* Actions */}
                   <td
-                    className="px-4 py-2.5"
+                    className="px-4 py-2.5 align-top"
                     style={tdStyle}
                     onClick={(e) => e.stopPropagation()}
                   >
