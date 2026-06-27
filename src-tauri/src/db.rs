@@ -35,7 +35,8 @@ async fn migrate(pool: &SqlitePool) -> Result<(), sqlx::Error> {
             priority    TEXT    NOT NULL DEFAULT 'medium',
             due_date    TEXT,
             tags        TEXT    NOT NULL DEFAULT '[]',
-            created_at  TEXT    NOT NULL
+            created_at  TEXT    NOT NULL,
+            archived    INTEGER NOT NULL DEFAULT 0
         )",
     )
     .execute(pool)
@@ -70,20 +71,6 @@ async fn migrate(pool: &SqlitePool) -> Result<(), sqlx::Error> {
         sqlx::query("UPDATE tasks SET tags = ? WHERE id = ?")
             .bind(&json)
             .bind(id)
-            .execute(pool)
-            .await?;
-    }
-
-    // Add archived column if it doesn't exist yet (safe for SQLite < 3.37)
-    let has_archived: bool = sqlx::query_scalar::<_, i64>(
-        "SELECT COUNT(*) FROM pragma_table_info('tasks') WHERE name='archived'"
-    )
-    .fetch_one(pool)
-    .await
-    .unwrap_or(0) > 0;
-
-    if !has_archived {
-        sqlx::query("ALTER TABLE tasks ADD COLUMN archived INTEGER NOT NULL DEFAULT 0")
             .execute(pool)
             .await?;
     }
