@@ -21,3 +21,9 @@ export const getTaskCounts = (search?: string): Promise<TaskCounts> =>
 
 export const bulkUpdateStatus = (ids: number[], status: string): Promise<void> =>
   invoke("bulk_update_status", { ids, status });
+
+export const archiveTask = (id: number): Promise<void> =>
+  invoke("archive_task", { id });
+
+export const unarchiveTask = (id: number): Promise<void> =>
+  invoke("unarchive_task", { id });

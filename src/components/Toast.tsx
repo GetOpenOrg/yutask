@@ -5,10 +5,16 @@ interface ToastItem {
   id: number;
   msg: string;
   type: "success" | "error" | "info";
+  action?: { label: string; onClick: () => void };
+  duration?: number;
 }
 
 interface ToastCtx {
-  showToast: (msg: string, type?: "success" | "error" | "info") => void;
+  showToast: (
+    msg: string,
+    type?: "success" | "error" | "info",
+    opts?: { action?: { label: string; onClick: () => void }; duration?: number }
+  ) => void;
 }
 
 const Ctx = createContext<ToastCtx>({ showToast: () => {} });
@@ -20,10 +26,15 @@ let nextId = 0;
 export function ToastProvider({ children }: { children: React.ReactNode }) {
   const [toasts, setToasts] = useState<ToastItem[]>([]);
 
-  const showToast = useCallback((msg: string, type: "success" | "error" | "info" = "info") => {
+  const showToast = useCallback((
+    msg: string,
+    type: "success" | "error" | "info" = "info",
+    opts?: { action?: { label: string; onClick: () => void }; duration?: number }
+  ) => {
     const id = ++nextId;
-    setToasts(prev => [...prev, { id, msg, type }]);
-    setTimeout(() => setToasts(prev => prev.filter(t => t.id !== id)), 3000);
+    const duration = opts?.duration ?? 3000;
+    setToasts(prev => [...prev, { id, msg, type, action: opts?.action }]);
+    setTimeout(() => setToasts(prev => prev.filter(t => t.id !== id)), duration);
   }, []);
 
   return (
@@ -35,13 +46,19 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
         display: "flex", flexDirection: "column", gap: 8,
         pointerEvents: "none",
       }}>
-        {toasts.map(t => <ToastItemView key={t.id} toast={t} />)}
+        {toasts.map(t => (
+          <ToastItemView
+            key={t.id}
+            toast={t}
+            onDismiss={() => setToasts(prev => prev.filter(x => x.id !== t.id))}
+          />
+        ))}
       </div>
     </Ctx.Provider>
   );
 }
 
-function ToastItemView({ toast }: { toast: ToastItem }) {
+function ToastItemView({ toast, onDismiss }: { toast: ToastItem; onDismiss: () => void }) {
   const iconColor =
     toast.type === "success" ? "var(--success)" :
     toast.type === "error"   ? "var(--danger)"  : "var(--accent)";
@@ -64,7 +81,25 @@ function ToastItemView({ toast }: { toast: ToastItem }) {
       animation: "toast-in 160ms ease",
     }}>
       <Icon size={16} weight="fill" style={{ color: iconColor, flexShrink: 0 }} />
-      <span>{toast.msg}</span>
+      <span style={{ flex: 1 }}>{toast.msg}</span>
+      {toast.action && (
+        <button
+          onClick={() => { toast.action!.onClick(); onDismiss(); }}
+          style={{
+            color: "var(--accent)",
+            fontWeight: 600,
+            fontSize: 12,
+            padding: "0 4px",
+            background: "none",
+            border: "none",
+            cursor: "pointer",
+            whiteSpace: "nowrap",
+            flexShrink: 0,
+          }}
+        >
+          {toast.action.label}
+        </button>
+      )}
     </div>
   );
 }

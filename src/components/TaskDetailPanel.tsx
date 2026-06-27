@@ -13,10 +13,12 @@ interface Props {
   onEdit: (task: Task) => void;
   onDelete: (task: Task) => void;
   onTagClick?: (tag: string) => void;
+  onArchive?: (task: Task) => void;
+  onUnarchive?: (task: Task) => void;
 }
 
 
-export function TaskDetailPanel({ task, onClose, onEdit, onDelete, onTagClick }: Props) {
+export function TaskDetailPanel({ task, onClose, onEdit, onDelete, onTagClick, onArchive, onUnarchive }: Props) {
   const { t } = useT();
 
   const today = new Date().toISOString().slice(0, 10);
@@ -61,12 +63,22 @@ export function TaskDetailPanel({ task, onClose, onEdit, onDelete, onTagClick }:
             className="flex items-start gap-2 px-4 pt-4 pb-3 border-b"
             style={{ borderColor: "var(--border)" }}
           >
-            <h2
-              className="flex-1 text-sm font-semibold leading-snug"
-              style={{ color: "var(--text-primary)" }}
-            >
-              {task.title}
-            </h2>
+            <div className="flex-1 flex flex-col gap-1">
+              <h2
+                className="text-sm font-semibold leading-snug"
+                style={{ color: "var(--text-primary)" }}
+              >
+                {task.title}
+              </h2>
+              {task.archived && (
+                <span
+                  className="inline-flex px-2 py-0.5 rounded text-xs font-medium"
+                  style={{ background: "var(--fill-gray)", color: "var(--text-tertiary)" }}
+                >
+                  已归档
+                </span>
+              )}
+            </div>
             <button
               onClick={onClose}
               className="shrink-0 p-1 rounded-md transition-opacity hover:opacity-60"
@@ -199,6 +211,23 @@ export function TaskDetailPanel({ task, onClose, onEdit, onDelete, onTagClick }:
               <Trash size={14} weight="bold" />
               {t.delete}
             </button>
+            {task.archived ? (
+              <button
+                onClick={() => onUnarchive?.(task)}
+                className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-colors"
+                style={{ background: "var(--fill-gray)", color: "var(--text-secondary)", border: "1px solid var(--border)" }}
+              >
+                取消归档
+              </button>
+            ) : (
+              <button
+                onClick={() => onArchive?.(task)}
+                className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-colors"
+                style={{ background: "var(--fill-gray)", color: "var(--text-secondary)", border: "1px solid var(--border)" }}
+              >
+                归档
+              </button>
+            )}
           </div>
         </>
       )}

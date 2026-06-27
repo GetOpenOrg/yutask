@@ -60,6 +60,11 @@ pub async fn list_tasks(
         }
     }
 
+    // Exclude archived tasks unless show_archived is true
+    if !params.show_archived.unwrap_or(false) {
+        conds.push("archived = 0".to_string());
+    }
+
     let where_clause = if conds.is_empty() {
         String::new()
     } else {
@@ -130,11 +135,11 @@ pub async fn get_task_counts(
         Some(s) if !s.is_empty() => {
             let pattern = format!("%{}%", escape_like(s));
             (
-                "WHERE (title LIKE ? ESCAPE '\\' OR description LIKE ? ESCAPE '\\' OR tags LIKE ? ESCAPE '\\')".to_string(),
+                "WHERE (title LIKE ? ESCAPE '\\' OR description LIKE ? ESCAPE '\\' OR tags LIKE ? ESCAPE '\\') AND archived = 0".to_string(),
                 vec![pattern.clone(), pattern.clone(), pattern],
             )
         }
-        _ => (String::new(), vec![]),
+        _ => ("WHERE archived = 0".to_string(), vec![]),
     };
 
     let count_by = |col: &str| -> String {
@@ -286,5 +291,25 @@ pub async fn bulk_update_status(
         q = q.bind(id);
     }
     q.execute(pool.inner()).await.map_err(|e| e.to_string())?;
+    Ok(())
+}
+
+#[tauri::command]
+pub async fn archive_task(pool: State<'_, SqlitePool>, id: i64) -> Result<(), String> {
+    sqlx::query("UPDATE tasks SET archived = 1 WHERE id = ?")
+        .bind(id)
+        .execute(pool.inner())
+        .await
+        .map_err(|e| e.to_string())?;
+    Ok(())
+}
+
+#[tauri::command]
+pub async fn unarchive_task(pool: State<'_, SqlitePool>, id: i64) -> Result<(), String> {
+    sqlx::query("UPDATE tasks SET archived = 0 WHERE id = ?")
+        .bind(id)
+        .execute(pool.inner())
+        .await
+        .map_err(|e| e.to_string())?;
     Ok(())
 }

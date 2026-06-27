@@ -12,6 +12,7 @@ pub struct TaskRow {
     pub due_date: Option<String>,
     pub tags: String, // JSON array ["work","urgent"]
     pub created_at: String,
+    pub archived: i64,
 }
 
 /// Serialized to frontend — tags as Vec
@@ -25,6 +26,7 @@ pub struct Task {
     pub due_date: Option<String>,
     pub tags: Vec<String>,
     pub created_at: String,
+    pub archived: bool,
 }
 
 impl From<TaskRow> for Task {
@@ -41,6 +43,7 @@ impl From<TaskRow> for Task {
                 row.tags.split(',').filter(|s| !s.is_empty()).map(String::from).collect()
             }),
             created_at: row.created_at,
+            archived: row.archived != 0,
         }
     }
 }
@@ -67,6 +70,7 @@ pub struct ListParams {
     pub sort_dir: Option<String>,        // "asc"|"desc"; None = no explicit sort
     pub page: Option<i64>,               // 1-based; default 1
     pub page_size: Option<i64>,          // default 20
+    pub show_archived: Option<bool>,
 }
 
 /// Paginated response sent to frontend

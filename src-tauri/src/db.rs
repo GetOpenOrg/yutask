@@ -74,5 +74,19 @@ async fn migrate(pool: &SqlitePool) -> Result<(), sqlx::Error> {
             .await?;
     }
 
+    // Add archived column if it doesn't exist yet (safe for SQLite < 3.37)
+    let has_archived: bool = sqlx::query_scalar::<_, i64>(
+        "SELECT COUNT(*) FROM pragma_table_info('tasks') WHERE name='archived'"
+    )
+    .fetch_one(pool)
+    .await
+    .unwrap_or(0) > 0;
+
+    if !has_archived {
+        sqlx::query("ALTER TABLE tasks ADD COLUMN archived INTEGER NOT NULL DEFAULT 0")
+            .execute(pool)
+            .await?;
+    }
+
     Ok(())
 }

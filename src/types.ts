@@ -7,6 +7,7 @@ export interface Task {
   due_date: string | null;
   tags: string[];
   created_at: string;
+  archived: boolean;
 }
 
 export interface TaskPayload {
@@ -27,6 +28,7 @@ export interface ListParams {
   sort_dir?: "asc" | "desc";
   page?: number;
   page_size?: number;
+  show_archived?: boolean;
 }
 
 export interface TaskPage {

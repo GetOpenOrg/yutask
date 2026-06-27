@@ -14,6 +14,8 @@ interface Props {
   onAdd: () => void;
   selectedTags?: string[];
   onTagRemove: (tag: string) => void;
+  showArchived?: boolean;
+  onToggleArchived?: () => void;
 }
 
 const STATUSES = ["todo", "in_progress", "done"] as const;
@@ -33,7 +35,7 @@ const DIVIDER = (
   />
 );
 
-export function TaskToolbar({ params, onChange, selectedCount, counts, onBulkDelete, onBulkStatusChange, onAdd, selectedTags, onTagRemove }: Props) {
+export function TaskToolbar({ params, onChange, selectedCount, counts, onBulkDelete, onBulkStatusChange, onAdd, selectedTags, onTagRemove, showArchived, onToggleArchived }: Props) {
   const { t } = useT();
   const [searchValue, setSearchValue] = useState(params.search ?? "");
   const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -170,6 +172,17 @@ export function TaskToolbar({ params, onChange, selectedCount, counts, onBulkDel
           ))}
         </>
       )}
+
+      <button
+        onClick={onToggleArchived}
+        className="flex items-center px-2 py-0.5 rounded text-xs font-medium transition-colors whitespace-nowrap shrink-0"
+        style={showArchived
+          ? { background: "var(--fill-gray-active)", color: "var(--text-primary)", border: "1px solid var(--border-strong)" }
+          : { background: "var(--bg-hover)", color: "var(--text-tertiary)", border: "1px solid var(--border)" }
+        }
+      >
+        {showArchived ? "隐藏已归档" : "显示已归档"}
+      </button>
 
       {DIVIDER}
 

@@ -48,6 +48,8 @@ export default function App() {
   const [modalOpen, setModalOpen] = useState(false);
   const [deletingTask, setDeletingTask] = useState<Task | null>(null);
   const [bulkDeleteOpen, setBulkDeleteOpen] = useState(false);
+  const [pendingDeleteIds, setPendingDeleteIds] = useState<Set<number>>(new Set());
+  const [showArchived, setShowArchived] = useState(false);
 
   const fetchTasks = useCallback(async () => {
     setLoading(true);
@@ -185,17 +187,42 @@ export default function App() {
     }
   };
 
-  const handleDeleteConfirm = async () => {
+  const handleDeleteConfirm = () => {
     if (!deletingTask) return;
-    try {
-      await api.deleteTask(deletingTask.id);
-      setDeletingTask(null);
-      showToast(t.deleteTask + " ✓", "success");
-      fetchTasks();
-    } catch (err) {
-      console.error("Failed to delete task:", err);
-      showToast(String(err), "error");
-    }
+    const task = deletingTask;
+    setDeletingTask(null);
+
+    // Optimistically hide the task from the list
+    setPendingDeleteIds(prev => new Set([...prev, task.id]));
+    if (activeTask?.id === task.id) setActiveTask(null);
+
+    let cancelled = false;
+    const timeoutId = setTimeout(async () => {
+      if (cancelled) return;
+      setPendingDeleteIds(prev => { const next = new Set(prev); next.delete(task.id); return next; });
+      try {
+        await api.deleteTask(task.id);
+        fetchTasks();
+      } catch (err) {
+        showToast(String(err), "error");
+      }
+    }, 10000);
+
+    showToast(
+      `「${task.title}」已删除`,
+      "success",
+      {
+        duration: 10000,
+        action: {
+          label: "撤销",
+          onClick: () => {
+            cancelled = true;
+            clearTimeout(timeoutId);
+            setPendingDeleteIds(prev => { const next = new Set(prev); next.delete(task.id); return next; });
+          },
+        },
+      }
+    );
   };
 
   const handleBulkDeleteConfirm = async () => {
@@ -209,6 +236,35 @@ export default function App() {
       console.error("Failed to bulk delete:", err);
       showToast(String(err), "error");
     }
+  };
+
+  const handleArchive = async (task: Task) => {
+    try {
+      await api.archiveTask(task.id);
+      if (activeTask?.id === task.id) setActiveTask(null);
+      showToast(`「${task.title}」已归档`, "success");
+      fetchTasks();
+    } catch (err) {
+      showToast(String(err), "error");
+    }
+  };
+
+  const handleUnarchive = async (task: Task) => {
+    try {
+      await api.unarchiveTask(task.id);
+      showToast(`「${task.title}」已取消归档`, "success");
+      fetchTasks();
+    } catch (err) {
+      showToast(String(err), "error");
+    }
+  };
+
+  const handleToggleArchived = () => {
+    setShowArchived(prev => {
+      const next = !prev;
+      setParams(p => ({ ...p, show_archived: next || undefined, page: 1 }));
+      return next;
+    });
   };
 
   const handleBulkStatusChange = async (status: string) => {
@@ -309,12 +365,14 @@ export default function App() {
         onAdd={handleAdd}
         selectedTags={params.tags}
         onTagRemove={handleTagRemove}
+        showArchived={showArchived}
+        onToggleArchived={handleToggleArchived}
       />
 
       {/* Table + Detail panel side by side */}
       <div className="flex flex-1 min-h-0">
         <TaskTable
-          tasks={page.items}
+          tasks={page.items.filter(t => !pendingDeleteIds.has(t.id))}
           params={params}
           selectedIds={selectedIds}
           activeTaskId={activeTask?.id}
@@ -333,6 +391,8 @@ export default function App() {
           onEdit={handleEdit}
           onDelete={setDeletingTask}
           onTagClick={handleTagClick}
+          onArchive={handleArchive}
+          onUnarchive={handleUnarchive}
         />
       </div>
 
