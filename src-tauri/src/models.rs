@@ -1,4 +1,5 @@
 use serde::{Deserialize, Serialize};
+use std::collections::HashMap;
 
 /// Raw SQLite row — never leaves the backend
 #[derive(Debug, sqlx::FromRow)]
@@ -76,4 +77,18 @@ pub struct TaskPage {
     pub total: i64,
     pub page: i64,
     pub page_size: i64,
+}
+
+/// Per-status and per-priority counts, optionally filtered by search term
+#[derive(Debug, Serialize)]
+pub struct TaskCounts {
+    pub status: HashMap<String, i64>,
+    pub priority: HashMap<String, i64>,
+}
+
+/// Helper row for GROUP BY count queries
+#[derive(Debug, sqlx::FromRow)]
+pub struct CountRow {
+    pub key: String,
+    pub cnt: i64,
 }

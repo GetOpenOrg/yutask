@@ -1,11 +1,12 @@
 import { MagnifyingGlass, Plus } from "@phosphor-icons/react";
 import { useT } from "../i18n";
-import type { ListParams } from "../types";
+import type { ListParams, TaskCounts } from "../types";
 
 interface Props {
   params: ListParams;
   onChange: (p: ListParams) => void;
   selectedCount: number;
+  counts: TaskCounts;
   onBulkDelete: () => void;
   onAdd: () => void;
 }
@@ -44,7 +45,7 @@ const DIVIDER = (
   />
 );
 
-export function TaskToolbar({ params, onChange, selectedCount, onBulkDelete, onAdd }: Props) {
+export function TaskToolbar({ params, onChange, selectedCount, counts, onBulkDelete, onAdd }: Props) {
   const { t } = useT();
 
   const toggleStatus = (s: string) => {
@@ -97,32 +98,52 @@ export function TaskToolbar({ params, onChange, selectedCount, onBulkDelete, onA
 
       {/* Status chips */}
       <div className="flex items-center gap-1 shrink-0">
-        {STATUSES.map((s) => (
-          <button
-            key={s}
-            onClick={() => toggleStatus(s)}
-            className="px-2.5 py-0.5 rounded-full text-xs font-medium transition-colors whitespace-nowrap"
-            style={(params.statuses ?? []).includes(s) ? STATUS_ACTIVE[s] : INACTIVE_CHIP}
-          >
-            {statusLabel(s)}
-          </button>
-        ))}
+        {STATUSES.map((s) => {
+          const active = (params.statuses ?? []).includes(s);
+          const n = counts.status[s] ?? 0;
+          return (
+            <button
+              key={s}
+              onClick={() => toggleStatus(s)}
+              className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium transition-colors whitespace-nowrap"
+              style={active ? STATUS_ACTIVE[s] : INACTIVE_CHIP}
+            >
+              {statusLabel(s)}
+              <span
+                className="font-normal tabular-nums"
+                style={{ opacity: active ? 0.75 : 0.5, fontSize: "10px" }}
+              >
+                {n}
+              </span>
+            </button>
+          );
+        })}
       </div>
 
       {DIVIDER}
 
       {/* Priority chips */}
       <div className="flex items-center gap-1 shrink-0">
-        {PRIORITIES.map((p) => (
-          <button
-            key={p}
-            onClick={() => togglePriority(p)}
-            className="px-2.5 py-0.5 rounded-full text-xs font-medium transition-colors whitespace-nowrap"
-            style={(params.priorities ?? []).includes(p) ? PRIORITY_ACTIVE[p] : INACTIVE_CHIP}
-          >
-            {priorityLabel(p)}
-          </button>
-        ))}
+        {PRIORITIES.map((p) => {
+          const active = (params.priorities ?? []).includes(p);
+          const n = counts.priority[p] ?? 0;
+          return (
+            <button
+              key={p}
+              onClick={() => togglePriority(p)}
+              className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium transition-colors whitespace-nowrap"
+              style={active ? PRIORITY_ACTIVE[p] : INACTIVE_CHIP}
+            >
+              {priorityLabel(p)}
+              <span
+                className="font-normal tabular-nums"
+                style={{ opacity: active ? 0.75 : 0.5, fontSize: "10px" }}
+              >
+                {n}
+              </span>
+            </button>
+          );
+        })}
       </div>
 
       {DIVIDER}

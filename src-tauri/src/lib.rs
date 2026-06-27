@@ -2,7 +2,7 @@ mod commands;
 mod db;
 mod models;
 
-use commands::{bulk_delete_tasks, create_task, delete_task, list_tasks, update_task};
+use commands::{bulk_delete_tasks, create_task, delete_task, get_task_counts, list_tasks, update_task};
 use tauri::Manager;
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
@@ -26,6 +26,7 @@ pub fn run() {
         })
         .invoke_handler(tauri::generate_handler![
             list_tasks,
+            get_task_counts,
             create_task,
             update_task,
             delete_task,

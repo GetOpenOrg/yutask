@@ -34,3 +34,8 @@ export interface TaskPage {
   page: number;
   page_size: number;
 }
+
+export interface TaskCounts {
+  status: Record<string, number>;
+  priority: Record<string, number>;
+}

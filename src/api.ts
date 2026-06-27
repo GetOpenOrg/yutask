@@ -1,5 +1,5 @@
 import { invoke } from "@tauri-apps/api/core";
-import type { Task, TaskPayload, ListParams, TaskPage } from "./types";
+import type { Task, TaskCounts, TaskPayload, ListParams, TaskPage } from "./types";
 
 export const listTasks = (params: ListParams): Promise<TaskPage> =>
   invoke("list_tasks", { params });
@@ -15,3 +15,6 @@ export const deleteTask = (id: number): Promise<void> =>
 
 export const bulkDeleteTasks = (ids: number[]): Promise<void> =>
   invoke("bulk_delete_tasks", { ids });
+
+export const getTaskCounts = (search?: string): Promise<TaskCounts> =>
+  invoke("get_task_counts", { search: search ?? null });

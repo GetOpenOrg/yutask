@@ -9,7 +9,7 @@ import { TaskFormModal } from "./components/TaskFormModal";
 import { ConfirmDialog } from "./components/ConfirmDialog";
 import { Pagination } from "./components/Pagination";
 import * as api from "./api";
-import type { Task, TaskPayload, ListParams, TaskPage } from "./types";
+import type { Task, TaskCounts, TaskPayload, ListParams, TaskPage } from "./types";
 
 const DEFAULT_PARAMS: ListParams = { page: 1, page_size: 20 };
 
@@ -23,6 +23,7 @@ export default function App() {
   const [page, setPage] = useState<TaskPage>({ items: [], total: 0, page: 1, page_size: 20 });
   const [params, setParams] = useState<ListParams>(DEFAULT_PARAMS);
   const [loading, setLoading] = useState(false);
+  const [counts, setCounts] = useState<TaskCounts>({ status: {}, priority: {} });
   const [selectedIds, setSelectedIds] = useState<Set<number>>(new Set());
   const [activeTask, setActiveTask] = useState<Task | null>(null);
   const [editingTask, setEditingTask] = useState<Task | null>(null);
@@ -33,7 +34,11 @@ export default function App() {
   const fetchTasks = useCallback(async () => {
     setLoading(true);
     try {
-      const result = await api.listTasks(params);
+      const [result, taskCounts] = await Promise.all([
+        api.listTasks(params),
+        api.getTaskCounts(params.search),
+      ]);
+      setCounts(taskCounts);
       const totalPages = Math.max(1, Math.ceil(result.total / (params.page_size ?? 20)));
       if (result.items.length === 0 && result.page > 1 && result.total > 0) {
         setParams((prev) => ({ ...prev, page: totalPages }));
@@ -209,6 +214,7 @@ export default function App() {
         params={params}
         onChange={handleParamsChange}
         selectedCount={selectedIds.size}
+        counts={counts}
         onBulkDelete={() => setBulkDeleteOpen(true)}
         onAdd={handleAdd}
       />

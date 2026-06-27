@@ -1,4 +1,4 @@
-use crate::models::{ListParams, Task, TaskPage, TaskPayload, TaskRow};
+use crate::models::{CountRow, ListParams, Task, TaskCounts, TaskPage, TaskPayload, TaskRow};
 use chrono::Utc;
 use sqlx::SqlitePool;
 use tauri::State;
@@ -91,6 +91,58 @@ pub async fn list_tasks(
         total,
         page,
         page_size,
+    })
+}
+
+#[tauri::command]
+pub async fn get_task_counts(
+    pool: State<'_, SqlitePool>,
+    search: Option<String>,
+) -> Result<TaskCounts, String> {
+    // Build optional search WHERE clause — same pattern as list_tasks
+    let (where_clause, binds): (String, Vec<String>) = match &search {
+        Some(s) if !s.is_empty() => {
+            let pattern = format!("%{}%", s);
+            (
+                "WHERE (title LIKE ? OR description LIKE ?)".to_string(),
+                vec![pattern.clone(), pattern],
+            )
+        }
+        _ => (String::new(), vec![]),
+    };
+
+    let count_by = |col: &str| -> String {
+        format!(
+            "SELECT {} AS key, COUNT(*) AS cnt FROM tasks {} GROUP BY {}",
+            col, where_clause, col
+        )
+    };
+
+    // Status counts
+    let status_sql = count_by("status");
+    let mut status_q = sqlx::query_as::<_, CountRow>(&status_sql);
+    for v in &binds {
+        status_q = status_q.bind(v.as_str());
+    }
+    let status_rows = status_q
+        .fetch_all(pool.inner())
+        .await
+        .map_err(|e| e.to_string())?;
+
+    // Priority counts
+    let prio_sql = count_by("priority");
+    let mut prio_q = sqlx::query_as::<_, CountRow>(&prio_sql);
+    for v in &binds {
+        prio_q = prio_q.bind(v.as_str());
+    }
+    let prio_rows = prio_q
+        .fetch_all(pool.inner())
+        .await
+        .map_err(|e| e.to_string())?;
+
+    Ok(TaskCounts {
+        status: status_rows.into_iter().map(|r| (r.key, r.cnt)).collect(),
+        priority: prio_rows.into_iter().map(|r| (r.key, r.cnt)).collect(),
     })
 }
 
