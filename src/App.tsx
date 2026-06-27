@@ -197,12 +197,12 @@ export default function App() {
           userSelect: "none",
         }}
       >
-        {/* Title — absolutely centered so it doesn't shift with left/right content */}
+        {/* Title — absolutely centered; div receives drag events, h1 passes through */}
         <div
           data-tauri-drag-region
-          className="absolute inset-0 flex items-center justify-center pointer-events-none"
+          className="absolute inset-0 flex items-center justify-center"
         >
-          <h1 className="text-xs font-semibold" style={{ color: "var(--text-primary)" }}>
+          <h1 className="text-xs font-semibold" style={{ color: "var(--text-primary)", pointerEvents: "none" }}>
             {t.appTitle}
           </h1>
         </div>
