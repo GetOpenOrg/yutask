@@ -1,3 +1,4 @@
+import { Warning } from "@phosphor-icons/react";
 import { useT } from "../i18n";
 
 interface Props {
@@ -27,10 +28,13 @@ export function ConfirmDialog({ open, title, message, confirmLabel, onConfirm, o
         }}
         onMouseDown={(e) => e.stopPropagation()}
       >
-        <h3 className="font-semibold mb-2" style={{ color: "var(--text-primary)" }}>
-          {title}
-        </h3>
-        <p className="text-sm mb-6" style={{ color: "var(--text-secondary)" }}>
+        <div className="flex items-start gap-3 mb-2">
+          <Warning size={20} weight="fill" style={{ color: "var(--warning)", flexShrink: 0, marginTop: 1 }} />
+          <h3 className="font-semibold" style={{ color: "var(--text-primary)" }}>
+            {title}
+          </h3>
+        </div>
+        <p className="text-sm mb-6 pl-8" style={{ color: "var(--text-secondary)" }}>
           {message}
         </p>
         <div className="flex justify-end gap-2">

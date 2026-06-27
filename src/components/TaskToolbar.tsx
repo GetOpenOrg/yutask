@@ -1,3 +1,4 @@
+import { MagnifyingGlass } from "@phosphor-icons/react";
 import { useT } from "../i18n";
 import type { ListParams } from "../types";
 
@@ -44,20 +45,27 @@ export function TaskToolbar({ params, onChange, selectedCount, onBulkDelete }: P
       style={{ background: "var(--bg-surface)", borderColor: "var(--border)" }}
     >
       {/* Search */}
-      <input
-        type="search"
-        placeholder={t.search}
-        value={params.search ?? ""}
-        onChange={(e) =>
-          onChange({ ...params, search: e.target.value || undefined, page: 1 })
-        }
-        className="w-full px-3 py-1.5 rounded-lg text-sm outline-none"
-        style={{
-          background: "var(--bg-primary)",
-          border: "1px solid var(--border)",
-          color: "var(--text-primary)",
-        }}
-      />
+      <div className="relative">
+        <MagnifyingGlass
+          size={14}
+          className="absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none"
+          style={{ color: "var(--text-tertiary)" }}
+        />
+        <input
+          type="search"
+          placeholder={t.search}
+          value={params.search ?? ""}
+          onChange={(e) =>
+            onChange({ ...params, search: e.target.value || undefined, page: 1 })
+          }
+          className="w-full pl-8 pr-3 py-1.5 rounded-lg text-sm outline-none"
+          style={{
+            background: "var(--bg-primary)",
+            border: "1px solid var(--border)",
+            color: "var(--text-primary)",
+          }}
+        />
+      </div>
 
       {/* Filter chips */}
       <div className="flex items-center gap-2 flex-wrap">

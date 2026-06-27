@@ -1,4 +1,5 @@
 import { useState, useEffect, FormEvent } from "react";
+import { X, Calendar, Tag } from "@phosphor-icons/react";
 import { useT } from "../i18n";
 import type { Task, TaskPayload } from "../types";
 
@@ -84,9 +85,19 @@ export function TaskFormModal({ open, task, onSubmit, onClose }: Props) {
           boxShadow: "var(--shadow-md)",
         }}
       >
-        <h2 className="text-base font-semibold mb-5" style={{ color: "var(--text-primary)" }}>
-          {task ? t.editTask : t.addTask}
-        </h2>
+        <div className="flex items-center justify-between mb-5">
+          <h2 className="text-base font-semibold" style={{ color: "var(--text-primary)" }}>
+            {task ? t.editTask : t.addTask}
+          </h2>
+          <button
+            type="button"
+            onClick={onClose}
+            className="p-1 rounded-md transition-colors hover:opacity-70"
+            style={{ color: "var(--text-tertiary)", background: "var(--bg-hover)" }}
+          >
+            <X size={16} weight="bold" />
+          </button>
+        </div>
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
             <label className={labelClass} style={labelStyle}>{t.fieldTitle} *</label>
@@ -163,7 +174,12 @@ export function TaskFormModal({ open, task, onSubmit, onClose }: Props) {
             </div>
           </div>
           <div>
-            <label className={labelClass} style={labelStyle}>{t.fieldDueDate}</label>
+            <label className={labelClass} style={labelStyle}>
+              <span className="inline-flex items-center gap-1">
+                <Calendar size={11} />
+                {t.fieldDueDate}
+              </span>
+            </label>
             <input
               type="date"
               className={inputClass}
@@ -173,7 +189,12 @@ export function TaskFormModal({ open, task, onSubmit, onClose }: Props) {
             />
           </div>
           <div>
-            <label className={labelClass} style={labelStyle}>{t.fieldTags}</label>
+            <label className={labelClass} style={labelStyle}>
+              <span className="inline-flex items-center gap-1">
+                <Tag size={11} />
+                {t.fieldTags}
+              </span>
+            </label>
             <input
               type="text"
               className={inputClass}

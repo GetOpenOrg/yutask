@@ -1,4 +1,9 @@
 import React, { useRef, useEffect } from "react";
+import {
+  ArrowsDownUp, ArrowUp, ArrowDown,
+  PencilSimple, Trash,
+  CircleNotch, ClipboardText,
+} from "@phosphor-icons/react";
 import { useT } from "../i18n";
 import type { Task, ListParams } from "../types";
 
@@ -63,13 +68,11 @@ export function TaskTable({
 
   const sortIcon = (field: string) => {
     if (params.sort_by !== field) {
-      return <span style={{ color: "var(--text-tertiary)" }}>⇅</span>;
+      return <ArrowsDownUp size={12} style={{ color: "var(--text-tertiary)" }} />;
     }
-    return (
-      <span style={{ color: "var(--accent)" }}>
-        {params.sort_dir === "desc" ? "↓" : "↑"}
-      </span>
-    );
+    return params.sort_dir === "desc"
+      ? <ArrowDown size={12} weight="bold" style={{ color: "var(--accent)" }} />
+      : <ArrowUp   size={12} weight="bold" style={{ color: "var(--accent)" }} />;
   };
 
   const thStyle: React.CSSProperties = {
@@ -132,20 +135,26 @@ export function TaskTable({
             <tr>
               <td
                 colSpan={columns.length + 1}
-                className="py-12 text-center text-sm"
+                className="py-12 text-center"
                 style={{ color: "var(--text-tertiary)" }}
               >
-                {t.loading}
+                <div className="flex flex-col items-center gap-2">
+                  <CircleNotch size={24} className="animate-spin" />
+                  <span className="text-sm">{t.loading}</span>
+                </div>
               </td>
             </tr>
           ) : tasks.length === 0 ? (
             <tr>
               <td
                 colSpan={columns.length + 1}
-                className="py-12 text-center text-sm"
+                className="py-16 text-center"
                 style={{ color: "var(--text-tertiary)" }}
               >
-                {t.noTasks}
+                <div className="flex flex-col items-center gap-2">
+                  <ClipboardText size={36} weight="thin" />
+                  <span className="text-sm">{t.noTasks}</span>
+                </div>
               </td>
             </tr>
           ) : (
@@ -231,20 +240,22 @@ export function TaskTable({
                     {task.created_at.slice(0, 10)}
                   </td>
                   <td className="px-4 py-2.5" style={tdStyle}>
-                    <div className="flex gap-3">
+                    <div className="flex gap-1">
                       <button
                         onClick={() => onEdit(task)}
-                        className="text-xs font-medium transition-opacity hover:opacity-70"
-                        style={{ color: "var(--accent)" }}
+                        title={t.edit}
+                        className="p-1.5 rounded-md transition-colors hover:opacity-80"
+                        style={{ color: "var(--accent)", background: "rgba(10,132,255,0.08)" }}
                       >
-                        {t.edit}
+                        <PencilSimple size={13} weight="bold" />
                       </button>
                       <button
                         onClick={() => onDelete(task)}
-                        className="text-xs font-medium transition-opacity hover:opacity-70"
-                        style={{ color: "var(--danger)" }}
+                        title={t.delete}
+                        className="p-1.5 rounded-md transition-colors hover:opacity-80"
+                        style={{ color: "var(--danger)", background: "rgba(255,69,58,0.08)" }}
                       >
-                        {t.delete}
+                        <Trash size={13} weight="bold" />
                       </button>
                     </div>
                   </td>

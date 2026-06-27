@@ -1,3 +1,4 @@
+import { CaretLeft, CaretRight } from "@phosphor-icons/react";
 import { useT } from "../i18n";
 
 interface Props {
@@ -14,7 +15,7 @@ export function Pagination({ total, page, pageSize, onChange }: Props) {
   const totalPages = Math.max(1, Math.ceil(total / pageSize));
 
   const btnClass = (disabled?: boolean) =>
-    `px-2.5 py-1 rounded-md text-xs font-medium transition-colors ${
+    `inline-flex items-center justify-center px-2.5 py-1 rounded-md text-xs font-medium transition-colors ${
       disabled ? "opacity-30 cursor-not-allowed" : "cursor-pointer"
     }`;
 
@@ -41,7 +42,7 @@ export function Pagination({ total, page, pageSize, onChange }: Props) {
           onClick={() => onChange(page - 1, pageSize)}
           style={{ background: "var(--bg-hover)", color: "var(--text-primary)" }}
         >
-          ‹
+          <CaretLeft size={12} weight="bold" />
         </button>
 
         {start > 1 && (
@@ -90,7 +91,7 @@ export function Pagination({ total, page, pageSize, onChange }: Props) {
           onClick={() => onChange(page + 1, pageSize)}
           style={{ background: "var(--bg-hover)", color: "var(--text-primary)" }}
         >
-          ›
+          <CaretRight size={12} weight="bold" />
         </button>
       </div>
 

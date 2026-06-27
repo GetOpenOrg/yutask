@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback } from "react";
+import { Sun, Moon, Monitor, Plus } from "@phosphor-icons/react";
 import { useT } from "./i18n";
 import { useTheme } from "./contexts/ThemeContext";
 import { TaskToolbar } from "./components/TaskToolbar";
@@ -121,19 +122,25 @@ export default function App() {
     setSelectedIds(new Set());
   };
 
-  const themeSegment = (["light", "dark", "system"] as const).map((th) => (
-    <button
-      key={th}
-      onClick={() => setTheme(th)}
-      className="px-2.5 py-1 text-xs font-medium transition-colors"
-      style={{
-        background: theme === th ? "var(--accent)" : "transparent",
-        color: theme === th ? "var(--text-on-accent)" : "var(--text-secondary)",
-      }}
-    >
-      {{ light: t.themeLight, dark: t.themeDark, system: t.themeSystem }[th]}
-    </button>
-  ));
+  const THEME_ICONS = { light: Sun, dark: Moon, system: Monitor } as const;
+
+  const themeSegment = (["light", "dark", "system"] as const).map((th) => {
+    const Icon = THEME_ICONS[th];
+    return (
+      <button
+        key={th}
+        onClick={() => setTheme(th)}
+        title={{ light: t.themeLight, dark: t.themeDark, system: t.themeSystem }[th]}
+        className="px-2 py-1.5 transition-colors"
+        style={{
+          background: theme === th ? "var(--accent)" : "transparent",
+          color: theme === th ? "var(--text-on-accent)" : "var(--text-secondary)",
+        }}
+      >
+        <Icon size={15} weight={theme === th ? "fill" : "regular"} />
+      </button>
+    );
+  });
 
   return (
     <div
@@ -182,10 +189,11 @@ export default function App() {
           {/* New task */}
           <button
             onClick={handleAdd}
-            className="px-3 py-1.5 rounded-lg text-sm font-medium whitespace-nowrap"
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-medium whitespace-nowrap"
             style={{ background: "var(--accent)", color: "var(--text-on-accent)" }}
           >
-            + {t.addTask}
+            <Plus size={14} weight="bold" />
+            {t.addTask}
           </button>
         </div>
       </header>
