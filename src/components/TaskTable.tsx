@@ -1,4 +1,4 @@
-import React, { useRef, useEffect } from "react";
+import React, { useRef, useEffect, useState, useCallback } from "react";
 import {
   ArrowsDownUp, ArrowUp, ArrowDown,
   PencilSimple, Trash,
@@ -23,6 +23,18 @@ interface Props {
 
 const SORTABLE_COLUMNS = ["id", "title", "priority", "due_date", "created_at"];
 
+const DEFAULT_WIDTHS: Record<string, number> = {
+  id:          52,
+  title:      180,
+  description: 360,
+  status:     110,
+  priority:    90,
+  due_date:   110,
+  tags:       160,
+  created_at: 100,
+  actions:     76,
+};
+
 const STATUS_STYLE: Record<string, React.CSSProperties> = {
   todo:        { background: "rgba(142,142,147,0.15)", color: "var(--text-secondary)" },
   in_progress: { background: "rgba(10,132,255,0.12)",  color: "var(--accent)" },
@@ -36,21 +48,15 @@ const PRIORITY_STYLE: Record<string, React.CSSProperties> = {
 };
 
 export function TaskTable({
-  tasks,
-  params,
-  selectedIds,
-  activeTaskId,
-  onSortChange,
-  onRowClick,
-  onToggleSelect,
-  onToggleAll,
-  onEdit,
-  onDelete,
-  loading,
+  tasks, params, selectedIds, activeTaskId,
+  onSortChange, onRowClick, onToggleSelect, onToggleAll,
+  onEdit, onDelete, loading,
 }: Props) {
   const { t } = useT();
   const allSelected = tasks.length > 0 && tasks.every((r) => selectedIds.has(r.id));
   const selectAllRef = useRef<HTMLInputElement>(null);
+  const [colWidths, setColWidths] = useState<Record<string, number>>(DEFAULT_WIDTHS);
+  const [dragging, setDragging] = useState(false);
 
   useEffect(() => {
     if (selectAllRef.current) {
@@ -58,22 +64,41 @@ export function TaskTable({
     }
   }, [allSelected, selectedIds]);
 
-  const statusLabels: Record<string, string> = {
-    todo:        t.statusTodo,
-    in_progress: t.statusInProgress,
-    done:        t.statusDone,
-  };
+  // Resize handle drag logic
+  const startResize = useCallback((e: React.MouseEvent, colKey: string) => {
+    e.preventDefault();
+    e.stopPropagation();
+    const startX = e.clientX;
+    const startW = colWidths[colKey] ?? DEFAULT_WIDTHS[colKey] ?? 100;
+    setDragging(true);
+    document.body.style.cursor = "col-resize";
+    document.body.style.userSelect = "none";
 
+    const onMove = (ev: MouseEvent) => {
+      const next = Math.max(48, startW + ev.clientX - startX);
+      setColWidths((prev) => ({ ...prev, [colKey]: next }));
+    };
+    const onUp = () => {
+      setDragging(false);
+      document.body.style.cursor = "";
+      document.body.style.userSelect = "";
+      document.removeEventListener("mousemove", onMove);
+      document.removeEventListener("mouseup", onUp);
+    };
+    document.addEventListener("mousemove", onMove);
+    document.addEventListener("mouseup", onUp);
+  }, [colWidths]);
+
+  const statusLabels: Record<string, string> = {
+    todo: t.statusTodo, in_progress: t.statusInProgress, done: t.statusDone,
+  };
   const priorityLabels: Record<string, string> = {
-    high:   t.priorityHigh,
-    medium: t.priorityMedium,
-    low:    t.priorityLow,
+    high: t.priorityHigh, medium: t.priorityMedium, low: t.priorityLow,
   };
 
   const sortIcon = (field: string) => {
-    if (params.sort_by !== field) {
+    if (params.sort_by !== field)
       return <ArrowsDownUp size={12} style={{ color: "var(--text-tertiary)" }} />;
-    }
     return params.sort_dir === "desc"
       ? <ArrowDown size={12} weight="bold" style={{ color: "var(--accent)" }} />
       : <ArrowUp   size={12} weight="bold" style={{ color: "var(--accent)" }} />;
@@ -84,65 +109,98 @@ export function TaskTable({
     color:        "var(--text-secondary)",
     borderBottom: "1px solid var(--border)",
   };
-
   const tdStyle: React.CSSProperties = {
     borderBottom: "1px solid var(--border)",
     color:        "var(--text-primary)",
   };
 
   const columns = [
-    { key: "id",          label: t.colId,          sortable: true  },
-    { key: "title",       label: t.colTitle,       sortable: true  },
-    { key: "description", label: t.colDescription, sortable: false },
-    { key: "status",      label: t.colStatus,      sortable: false },
-    { key: "priority",    label: t.colPriority,    sortable: true  },
-    { key: "due_date",    label: t.colDueDate,     sortable: true  },
-    { key: "tags",        label: t.colTags,        sortable: false },
-    { key: "created_at",  label: t.colCreatedAt,   sortable: true  },
-    { key: "actions",     label: t.colActions,     sortable: false },
+    { key: "id",          label: t.colId,          sortable: true,  resize: true  },
+    { key: "title",       label: t.colTitle,       sortable: true,  resize: true  },
+    { key: "description", label: t.colDescription, sortable: false, resize: true  },
+    { key: "status",      label: t.colStatus,      sortable: false, resize: true  },
+    { key: "priority",    label: t.colPriority,    sortable: true,  resize: true  },
+    { key: "due_date",    label: t.colDueDate,     sortable: true,  resize: true  },
+    { key: "tags",        label: t.colTags,        sortable: false, resize: true  },
+    { key: "created_at",  label: t.colCreatedAt,   sortable: true,  resize: true  },
+    { key: "actions",     label: t.colActions,     sortable: false, resize: false },
   ];
 
   return (
     <div className="flex-1 min-w-0 overflow-auto">
-      <table className="w-full border-collapse" style={{ background: "var(--bg-surface)" }}>
+      <table
+        className="border-collapse"
+        style={{
+          background: "var(--bg-surface)",
+          tableLayout: "fixed",
+          // total width = checkbox(40) + sum of col widths
+          width: 40 + Object.values(colWidths).reduce((a, b) => a + b, 0),
+          minWidth: "100%",
+        }}
+      >
+        {/* colgroup sets authoritative widths */}
+        <colgroup>
+          <col style={{ width: 40 }} />
+          {columns.map((col) => (
+            <col key={col.key} style={{ width: colWidths[col.key] ?? DEFAULT_WIDTHS[col.key] }} />
+          ))}
+        </colgroup>
+
         <thead className="sticky top-0 z-10">
           <tr>
-            <th className="px-3 py-2 w-10" style={thStyle}>
+            {/* Checkbox header — no resize */}
+            <th className="px-3 py-2" style={thStyle}>
               <input
                 ref={selectAllRef}
                 type="checkbox"
                 checked={allSelected}
-                onChange={() => onToggleAll(tasks.map((task) => task.id))}
+                onChange={() => onToggleAll(tasks.map((t) => t.id))}
                 className="cursor-pointer accent-[var(--accent)]"
               />
             </th>
+
             {columns.map((col) => (
               <th
                 key={col.key}
                 onClick={() =>
                   col.sortable && SORTABLE_COLUMNS.includes(col.key) && onSortChange(col.key)
                 }
-                className={`px-4 py-2 text-left text-xs font-semibold whitespace-nowrap select-none ${
+                className={`px-4 py-2 text-left text-xs font-semibold select-none ${
                   col.sortable ? "cursor-pointer hover:opacity-70" : ""
                 }`}
-                style={thStyle}
+                style={{ ...thStyle, position: "relative", overflow: "hidden" }}
               >
-                <span className="flex items-center gap-1">
+                <span className="flex items-center gap-1 truncate">
                   {col.label}
                   {col.sortable && sortIcon(col.key)}
                 </span>
+
+                {/* Resize handle */}
+                {col.resize && (
+                  <div
+                    onMouseDown={(e) => startResize(e, col.key)}
+                    className="group absolute right-0 inset-y-0 flex items-center"
+                    style={{ width: 8, cursor: "col-resize", zIndex: 1 }}
+                  >
+                    <div
+                      style={{
+                        width: 1,
+                        height: "60%",
+                        background: dragging ? "var(--accent)" : "var(--border)",
+                        transition: "background 120ms",
+                      }}
+                    />
+                  </div>
+                )}
               </th>
             ))}
           </tr>
         </thead>
+
         <tbody>
           {loading ? (
             <tr>
-              <td
-                colSpan={columns.length + 1}
-                className="py-12 text-center"
-                style={{ color: "var(--text-tertiary)" }}
-              >
+              <td colSpan={columns.length + 1} className="py-12 text-center" style={{ color: "var(--text-tertiary)" }}>
                 <div className="flex flex-col items-center gap-2">
                   <CircleNotch size={24} className="animate-spin" />
                   <span className="text-sm">{t.loading}</span>
@@ -151,11 +209,7 @@ export function TaskTable({
             </tr>
           ) : tasks.length === 0 ? (
             <tr>
-              <td
-                colSpan={columns.length + 1}
-                className="py-16 text-center"
-                style={{ color: "var(--text-tertiary)" }}
-              >
+              <td colSpan={columns.length + 1} className="py-16 text-center" style={{ color: "var(--text-tertiary)" }}>
                 <div className="flex flex-col items-center gap-2">
                   <ClipboardText size={36} weight="thin" />
                   <span className="text-sm">{t.noTasks}</span>
@@ -165,12 +219,10 @@ export function TaskTable({
           ) : (
             tasks.map((task) => {
               const selected = selectedIds.has(task.id);
-              const active = task.id === activeTaskId;
-              const rowBg = active
-                ? "rgba(10,132,255,0.10)"
-                : selected
-                ? "rgba(10,132,255,0.06)"
-                : "var(--bg-surface)";
+              const active   = task.id === activeTaskId;
+              const rowBg    = active   ? "rgba(10,132,255,0.10)"
+                             : selected ? "rgba(10,132,255,0.06)"
+                             : "var(--bg-surface)";
               return (
                 <tr
                   key={task.id}
@@ -178,6 +230,7 @@ export function TaskTable({
                   style={{ background: rowBg }}
                   className="cursor-pointer transition-colors hover:opacity-90"
                 >
+                  {/* Checkbox */}
                   <td
                     className="px-3 py-2.5"
                     style={tdStyle}
@@ -190,62 +243,63 @@ export function TaskTable({
                       className="cursor-pointer accent-[var(--accent)]"
                     />
                   </td>
+
+                  {/* ID */}
                   <td
-                    className="px-4 py-2.5 w-12 text-xs tabular-nums whitespace-nowrap"
+                    className="px-4 py-2.5 text-xs tabular-nums truncate"
                     style={{ ...tdStyle, color: "var(--text-tertiary)" }}
                   >
                     {task.id}
                   </td>
-                  <td
-                    className="px-4 py-2.5 max-w-[180px] truncate font-medium text-sm"
-                    style={tdStyle}
-                  >
+
+                  {/* Title */}
+                  <td className="px-4 py-2.5 truncate font-medium text-sm" style={tdStyle}>
                     {task.title}
                   </td>
+
+                  {/* Description */}
                   <td
-                    className="px-4 py-2.5 max-w-[360px] truncate text-sm"
+                    className="px-4 py-2.5 truncate text-sm"
                     style={{ ...tdStyle, color: "var(--text-secondary)" }}
                   >
                     {task.description || "—"}
                   </td>
+
+                  {/* Status */}
                   <td className="px-4 py-2.5" style={tdStyle}>
                     <span
                       className="inline-flex px-2 py-0.5 rounded-full text-xs font-medium"
-                      style={
-                        STATUS_STYLE[task.status] ?? {
-                          background: "transparent",
-                          color: "var(--text-secondary)",
-                        }
-                      }
+                      style={STATUS_STYLE[task.status] ?? { background: "transparent", color: "var(--text-secondary)" }}
                     >
                       {statusLabels[task.status] ?? task.status}
                     </span>
                   </td>
+
+                  {/* Priority */}
                   <td className="px-4 py-2.5" style={tdStyle}>
                     <span
                       className="inline-flex px-2 py-0.5 rounded-full text-xs font-medium"
-                      style={
-                        PRIORITY_STYLE[task.priority] ?? {
-                          background: "transparent",
-                          color: "var(--text-secondary)",
-                        }
-                      }
+                      style={PRIORITY_STYLE[task.priority] ?? { background: "transparent", color: "var(--text-secondary)" }}
                     >
                       {priorityLabels[task.priority] ?? task.priority}
                     </span>
                   </td>
+
+                  {/* Due date */}
                   <td
-                    className="px-4 py-2.5 text-sm whitespace-nowrap"
+                    className="px-4 py-2.5 text-sm whitespace-nowrap truncate"
                     style={{ ...tdStyle, color: "var(--text-secondary)" }}
                   >
                     {task.due_date ?? t.noDueDate}
                   </td>
+
+                  {/* Tags */}
                   <td className="px-4 py-2.5" style={tdStyle}>
-                    <div className="flex flex-wrap gap-1">
-                      {task.tags.map((tag, index) => (
+                    <div className="flex flex-wrap gap-1 overflow-hidden">
+                      {task.tags.map((tag, i) => (
                         <span
-                          key={`${index}-${tag}`}
-                          className="inline-flex px-1.5 py-0.5 rounded text-xs"
+                          key={`${i}-${tag}`}
+                          className="inline-flex px-1.5 py-0.5 rounded text-xs whitespace-nowrap"
                           style={{ background: "rgba(10,132,255,0.10)", color: "var(--accent)" }}
                         >
                           {tag}
@@ -253,12 +307,16 @@ export function TaskTable({
                       ))}
                     </div>
                   </td>
+
+                  {/* Created at */}
                   <td
-                    className="px-4 py-2.5 text-xs whitespace-nowrap"
+                    className="px-4 py-2.5 text-xs whitespace-nowrap truncate"
                     style={{ ...tdStyle, color: "var(--text-tertiary)" }}
                   >
                     {task.created_at.slice(0, 10)}
                   </td>
+
+                  {/* Actions */}
                   <td
                     className="px-4 py-2.5"
                     style={tdStyle}
