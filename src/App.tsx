@@ -2,6 +2,7 @@ import { useState, useEffect, useCallback } from "react";
 import { Sun, Moon, Monitor } from "@phosphor-icons/react";
 import { useT } from "./i18n";
 import { useTheme } from "./contexts/ThemeContext";
+import { useToast } from "./components/Toast";
 import { TaskToolbar } from "./components/TaskToolbar";
 import { TaskTable } from "./components/TaskTable";
 import { TaskDetailPanel } from "./components/TaskDetailPanel";
@@ -36,6 +37,7 @@ const THEME_NEXT_LABEL = { light: "dark", dark: "system", system: "light" } as c
 export default function App() {
   const { t, lang, setLang } = useT();
   const { theme, setTheme } = useTheme();
+  const { showToast } = useToast();
   const [page, setPage] = useState<TaskPage>({ items: [], total: 0, page: 1, page_size: 20 });
   const [params, setParams] = useState<ListParams>(DEFAULT_PARAMS);
   const [loading, setLoading] = useState(false);
@@ -132,10 +134,11 @@ export default function App() {
         await api.createTask(payload);
       }
       setModalOpen(false);
+      showToast(t.save + " ✓", "success");
       fetchTasks();
     } catch (err) {
       console.error("Failed to save task:", err);
-      alert(String(err));
+      showToast(String(err), "error");
     }
   };
 
@@ -144,10 +147,11 @@ export default function App() {
     try {
       await api.deleteTask(deletingTask.id);
       setDeletingTask(null);
+      showToast(t.deleteTask + " ✓", "success");
       fetchTasks();
     } catch (err) {
       console.error("Failed to delete task:", err);
-      alert(String(err));
+      showToast(String(err), "error");
     }
   };
 
@@ -156,10 +160,11 @@ export default function App() {
       await api.bulkDeleteTasks([...selectedIds]);
       setSelectedIds(new Set());
       setBulkDeleteOpen(false);
+      showToast(t.deleteTask + " ✓", "success");
       fetchTasks();
     } catch (err) {
       console.error("Failed to bulk delete:", err);
-      alert(String(err));
+      showToast(String(err), "error");
     }
   };
 
