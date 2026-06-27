@@ -41,7 +41,7 @@ export default function App() {
   const [page, setPage] = useState<TaskPage>({ items: [], total: 0, page: 1, page_size: 20 });
   const [params, setParams] = useState<ListParams>(DEFAULT_PARAMS);
   const [loading, setLoading] = useState(false);
-  const [counts, setCounts] = useState<TaskCounts>({ status: {}, priority: {} });
+  const [counts, setCounts] = useState<TaskCounts>({ status: {}, priority: {}, archived_total: 0 });
   const [selectedIds, setSelectedIds] = useState<Set<number>>(new Set());
   const [activeTask, setActiveTask] = useState<Task | null>(null);
   const [editingTask, setEditingTask] = useState<Task | null>(null);
@@ -267,6 +267,18 @@ export default function App() {
     });
   };
 
+  const handleBulkArchive = async () => {
+    if (selectedIds.size === 0) return;
+    try {
+      await api.bulkArchiveTasks([...selectedIds]);
+      showToast(`已批量归档 ${selectedIds.size} 条任务`, "success");
+      setSelectedIds(new Set());
+      fetchTasks();
+    } catch (err) {
+      showToast(String(err), "error");
+    }
+  };
+
   const handleBulkStatusChange = async (status: string) => {
     if (selectedIds.size === 0) return;
     try {
@@ -362,6 +374,7 @@ export default function App() {
         counts={counts}
         onBulkDelete={() => setBulkDeleteOpen(true)}
         onBulkStatusChange={handleBulkStatusChange}
+        onBulkArchive={handleBulkArchive}
         onAdd={handleAdd}
         selectedTags={params.tags}
         onTagRemove={handleTagRemove}

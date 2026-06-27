@@ -87,6 +87,7 @@ pub struct TaskPage {
 pub struct TaskCounts {
     pub status: HashMap<String, i64>,
     pub priority: HashMap<String, i64>,
+    pub archived_total: i64,
 }
 
 /// Helper row for GROUP BY count queries

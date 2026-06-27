@@ -41,4 +41,5 @@ export interface TaskPage {
 export interface TaskCounts {
   status: Record<string, number>;
   priority: Record<string, number>;
+  archived_total: number;
 }

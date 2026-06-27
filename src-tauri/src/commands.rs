@@ -171,9 +171,15 @@ pub async fn get_task_counts(
         .await
         .map_err(|e| e.to_string())?;
 
+    let archived_total: i64 = sqlx::query_scalar("SELECT COUNT(*) FROM tasks WHERE archived = 1")
+        .fetch_one(pool.inner())
+        .await
+        .map_err(|e| e.to_string())?;
+
     Ok(TaskCounts {
         status: status_rows.into_iter().map(|r| (r.key, r.cnt)).collect(),
         priority: prio_rows.into_iter().map(|r| (r.key, r.cnt)).collect(),
+        archived_total,
     })
 }
 
@@ -287,6 +293,24 @@ pub async fn bulk_update_status(
     let placeholders = ids.iter().map(|_| "?").collect::<Vec<_>>().join(", ");
     let sql = format!("UPDATE tasks SET status = ? WHERE id IN ({})", placeholders);
     let mut q = sqlx::query(&sql).bind(&status);
+    for id in &ids {
+        q = q.bind(id);
+    }
+    q.execute(pool.inner()).await.map_err(|e| e.to_string())?;
+    Ok(())
+}
+
+#[tauri::command]
+pub async fn bulk_archive_tasks(
+    pool: State<'_, SqlitePool>,
+    ids: Vec<i64>,
+) -> Result<(), String> {
+    if ids.is_empty() {
+        return Ok(());
+    }
+    let placeholders = ids.iter().map(|_| "?").collect::<Vec<_>>().join(", ");
+    let sql = format!("UPDATE tasks SET archived = 1 WHERE id IN ({})", placeholders);
+    let mut q = sqlx::query(&sql);
     for id in &ids {
         q = q.bind(id);
     }

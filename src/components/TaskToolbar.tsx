@@ -11,6 +11,7 @@ interface Props {
   counts: TaskCounts;
   onBulkDelete: () => void;
   onBulkStatusChange?: (status: string) => void;
+  onBulkArchive?: () => void;
   onAdd: () => void;
   selectedTags?: string[];
   onTagRemove: (tag: string) => void;
@@ -35,7 +36,7 @@ const DIVIDER = (
   />
 );
 
-export function TaskToolbar({ params, onChange, selectedCount, counts, onBulkDelete, onBulkStatusChange, onAdd, selectedTags, onTagRemove, showArchived, onToggleArchived }: Props) {
+export function TaskToolbar({ params, onChange, selectedCount, counts, onBulkDelete, onBulkStatusChange, onBulkArchive, onAdd, selectedTags, onTagRemove, showArchived, onToggleArchived }: Props) {
   const { t } = useT();
   const [searchValue, setSearchValue] = useState(params.search ?? "");
   const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -175,13 +176,18 @@ export function TaskToolbar({ params, onChange, selectedCount, counts, onBulkDel
 
       <button
         onClick={onToggleArchived}
-        className="flex items-center px-2 py-0.5 rounded text-xs font-medium transition-colors whitespace-nowrap shrink-0"
+        className="flex items-center gap-1 px-2 py-0.5 rounded text-xs font-medium transition-colors whitespace-nowrap shrink-0"
         style={showArchived
           ? { background: "var(--fill-gray-active)", color: "var(--text-primary)", border: "1px solid var(--border-strong)" }
           : { background: "var(--bg-hover)", color: "var(--text-tertiary)", border: "1px solid var(--border)" }
         }
       >
         {showArchived ? "隐藏已归档" : "显示已归档"}
+        {(counts.archived_total ?? 0) > 0 && (
+          <span className="tabular-nums" style={{ opacity: 0.6, fontSize: 10 }}>
+            {counts.archived_total}
+          </span>
+        )}
       </button>
 
       {DIVIDER}
@@ -202,6 +208,14 @@ export function TaskToolbar({ params, onChange, selectedCount, counts, onBulkDel
               </button>
             ))}
           </div>
+          {DIVIDER}
+          <button
+            onClick={onBulkArchive}
+            className="flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium whitespace-nowrap shrink-0"
+            style={{ background: "var(--fill-gray)", color: "var(--text-secondary)", border: "1px solid var(--border)" }}
+          >
+            归档
+          </button>
           {DIVIDER}
           <button
             onClick={onBulkDelete}

@@ -2,7 +2,7 @@ mod commands;
 mod db;
 mod models;
 
-use commands::{archive_task, bulk_delete_tasks, bulk_update_status, create_task, delete_task, get_task_counts, list_tasks, unarchive_task, update_task};
+use commands::{archive_task, bulk_archive_tasks, bulk_delete_tasks, bulk_update_status, create_task, delete_task, get_task_counts, list_tasks, unarchive_task, update_task};
 use tauri::Manager;
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
@@ -32,6 +32,7 @@ pub fn run() {
             delete_task,
             bulk_delete_tasks,
             bulk_update_status,
+            bulk_archive_tasks,
             archive_task,
             unarchive_task,
         ])
