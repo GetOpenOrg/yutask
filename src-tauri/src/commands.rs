@@ -319,6 +319,24 @@ pub async fn bulk_archive_tasks(
 }
 
 #[tauri::command]
+pub async fn bulk_unarchive_tasks(
+    pool: State<'_, SqlitePool>,
+    ids: Vec<i64>,
+) -> Result<(), String> {
+    if ids.is_empty() {
+        return Ok(());
+    }
+    let placeholders = ids.iter().map(|_| "?").collect::<Vec<_>>().join(", ");
+    let sql = format!("UPDATE tasks SET archived = 0 WHERE id IN ({})", placeholders);
+    let mut q = sqlx::query(&sql);
+    for id in &ids {
+        q = q.bind(id);
+    }
+    q.execute(pool.inner()).await.map_err(|e| e.to_string())?;
+    Ok(())
+}
+
+#[tauri::command]
 pub async fn archive_task(pool: State<'_, SqlitePool>, id: i64) -> Result<(), String> {
     sqlx::query("UPDATE tasks SET archived = 1 WHERE id = ?")
         .bind(id)

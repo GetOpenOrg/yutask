@@ -279,6 +279,18 @@ export default function App() {
     }
   };
 
+  const handleBulkUnarchive = async () => {
+    if (selectedIds.size === 0) return;
+    try {
+      await api.bulkUnarchiveTasks([...selectedIds]);
+      showToast(`已取消归档 ${selectedIds.size} 条任务`, "success");
+      setSelectedIds(new Set());
+      fetchTasks();
+    } catch (err) {
+      showToast(String(err), "error");
+    }
+  };
+
   const handleBulkStatusChange = async (status: string) => {
     if (selectedIds.size === 0) return;
     try {
@@ -375,6 +387,7 @@ export default function App() {
         onBulkDelete={() => setBulkDeleteOpen(true)}
         onBulkStatusChange={handleBulkStatusChange}
         onBulkArchive={handleBulkArchive}
+        onBulkUnarchive={handleBulkUnarchive}
         onAdd={handleAdd}
         selectedTags={params.tags}
         onTagRemove={handleTagRemove}
