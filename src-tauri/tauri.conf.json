@@ -18,7 +18,7 @@
         "minWidth": 900,
         "minHeight": 580,
         "center": true,
-        "titleBarStyle": "overlay"
+        "titleBarStyle": "Overlay"
       }
     ],
     "security": {
