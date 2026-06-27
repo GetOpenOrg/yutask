@@ -18,3 +18,6 @@ export const bulkDeleteTasks = (ids: number[]): Promise<void> =>
 
 export const getTaskCounts = (search?: string): Promise<TaskCounts> =>
   invoke("get_task_counts", { search: search ?? null });
+
+export const bulkUpdateStatus = (ids: number[], status: string): Promise<void> =>
+  invoke("bulk_update_status", { ids, status });

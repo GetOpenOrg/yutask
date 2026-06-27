@@ -2,7 +2,7 @@ mod commands;
 mod db;
 mod models;
 
-use commands::{bulk_delete_tasks, create_task, delete_task, get_task_counts, list_tasks, update_task};
+use commands::{bulk_delete_tasks, bulk_update_status, create_task, delete_task, get_task_counts, list_tasks, update_task};
 use tauri::Manager;
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
@@ -31,6 +31,7 @@ pub fn run() {
             update_task,
             delete_task,
             bulk_delete_tasks,
+            bulk_update_status,
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");

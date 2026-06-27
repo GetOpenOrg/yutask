@@ -10,6 +10,7 @@ interface Props {
   selectedCount: number;
   counts: TaskCounts;
   onBulkDelete: () => void;
+  onBulkStatusChange?: (status: string) => void;
   onAdd: () => void;
   selectedTags?: string[];
   onTagRemove: (tag: string) => void;
@@ -32,7 +33,7 @@ const DIVIDER = (
   />
 );
 
-export function TaskToolbar({ params, onChange, selectedCount, counts, onBulkDelete, onAdd, selectedTags, onTagRemove }: Props) {
+export function TaskToolbar({ params, onChange, selectedCount, counts, onBulkDelete, onBulkStatusChange, onAdd, selectedTags, onTagRemove }: Props) {
   const { t } = useT();
   const [searchValue, setSearchValue] = useState(params.search ?? "");
   const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -172,15 +173,31 @@ export function TaskToolbar({ params, onChange, selectedCount, counts, onBulkDel
 
       {DIVIDER}
 
-      {/* Right actions: bulk delete (when selected) OR new task */}
+      {/* Right actions: bulk status + bulk delete (when selected) OR new task */}
       {selectedCount > 0 ? (
-        <button
-          onClick={onBulkDelete}
-          className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap shrink-0"
-          style={{ background: "var(--danger)", color: "var(--text-on-accent)" }}
-        >
-          {t.bulkDeleteBtn(selectedCount)}
-        </button>
+        <>
+          <div className="flex items-center gap-1 shrink-0">
+            {STATUSES.map((s) => (
+              <button
+                key={s}
+                onClick={() => onBulkStatusChange?.(s)}
+                title={`设为 ${statusLabel(s)}`}
+                className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium transition-colors whitespace-nowrap"
+                style={STATUS_ACTIVE[s]}
+              >
+                {statusLabel(s)}
+              </button>
+            ))}
+          </div>
+          {DIVIDER}
+          <button
+            onClick={onBulkDelete}
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap shrink-0"
+            style={{ background: "var(--danger)", color: "var(--text-on-accent)" }}
+          >
+            {t.bulkDeleteBtn(selectedCount)}
+          </button>
+        </>
       ) : (
         <button
           onClick={onAdd}

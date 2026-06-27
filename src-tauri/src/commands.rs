@@ -265,3 +265,26 @@ pub async fn bulk_delete_tasks(
     q.execute(pool.inner()).await.map_err(|e| e.to_string())?;
     Ok(())
 }
+
+#[tauri::command]
+pub async fn bulk_update_status(
+    pool: State<'_, SqlitePool>,
+    ids: Vec<i64>,
+    status: String,
+) -> Result<(), String> {
+    if ids.is_empty() {
+        return Ok(());
+    }
+    let allowed = ["todo", "in_progress", "done"];
+    if !allowed.contains(&status.as_str()) {
+        return Err(format!("invalid status: {}", status));
+    }
+    let placeholders = ids.iter().map(|_| "?").collect::<Vec<_>>().join(", ");
+    let sql = format!("UPDATE tasks SET status = ? WHERE id IN ({})", placeholders);
+    let mut q = sqlx::query(&sql).bind(&status);
+    for id in &ids {
+        q = q.bind(id);
+    }
+    q.execute(pool.inner()).await.map_err(|e| e.to_string())?;
+    Ok(())
+}

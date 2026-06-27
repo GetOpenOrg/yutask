@@ -211,6 +211,18 @@ export default function App() {
     }
   };
 
+  const handleBulkStatusChange = async (status: string) => {
+    if (selectedIds.size === 0) return;
+    try {
+      await api.bulkUpdateStatus([...selectedIds], status);
+      showToast(`已批量更新状态 ✓`, "success");
+      setSelectedIds(new Set());
+      fetchTasks();
+    } catch (err) {
+      showToast(String(err), "error");
+    }
+  };
+
   const handlePageChange = (newPage: number, newPageSize: number) => {
     try { localStorage.setItem(LS_PAGE_SIZE, String(newPageSize)); } catch {}
     setParams((prev) => ({ ...prev, page: newPage, page_size: newPageSize }));
@@ -293,6 +305,7 @@ export default function App() {
         selectedCount={selectedIds.size}
         counts={counts}
         onBulkDelete={() => setBulkDeleteOpen(true)}
+        onBulkStatusChange={handleBulkStatusChange}
         onAdd={handleAdd}
         selectedTags={params.tags}
         onTagRemove={handleTagRemove}
