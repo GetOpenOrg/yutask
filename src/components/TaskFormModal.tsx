@@ -10,6 +10,18 @@ interface Props {
   onClose: () => void;
 }
 
+const STATUS_COLOR: Record<string, { background: string; color: string }> = {
+  todo:        { background: "rgba(142,142,147,0.18)", color: "var(--text-secondary)" },
+  in_progress: { background: "rgba(10,132,255,0.15)",  color: "var(--accent)" },
+  done:        { background: "rgba(48,209,88,0.18)",   color: "var(--success)" },
+};
+
+const PRIORITY_COLOR: Record<string, { background: string; color: string }> = {
+  high:   { background: "rgba(255,69,58,0.15)",   color: "var(--danger)" },
+  medium: { background: "rgba(255,159,10,0.18)",  color: "var(--warning)" },
+  low:    { background: "rgba(142,142,147,0.18)", color: "var(--text-secondary)" },
+};
+
 const blank: TaskPayload = {
   title: "",
   description: "",
@@ -137,10 +149,11 @@ export function TaskFormModal({ open, task, onSubmit, onClose }: Props) {
                     key={s}
                     type="button"
                     onClick={() => setForm({ ...form, status: s })}
-                    className="flex-1 py-1.5 text-xs font-medium transition-colors"
+                    className="flex-1 py-1.5 text-xs font-semibold transition-colors"
                     style={{
-                      background: form.status === s ? "var(--accent)" : "var(--bg-primary)",
-                      color: form.status === s ? "var(--text-on-accent)" : "var(--text-secondary)",
+                      ...(form.status === s
+                        ? STATUS_COLOR[s]
+                        : { background: "var(--bg-primary)", color: "var(--text-tertiary)" }),
                       borderRight: i < arr.length - 1 ? "1px solid var(--border)" : "none",
                     }}
                   >
@@ -160,10 +173,11 @@ export function TaskFormModal({ open, task, onSubmit, onClose }: Props) {
                     key={p}
                     type="button"
                     onClick={() => setForm({ ...form, priority: p })}
-                    className="flex-1 py-1.5 text-xs font-medium transition-colors"
+                    className="flex-1 py-1.5 text-xs font-semibold transition-colors"
                     style={{
-                      background: form.priority === p ? "var(--accent)" : "var(--bg-primary)",
-                      color: form.priority === p ? "var(--text-on-accent)" : "var(--text-secondary)",
+                      ...(form.priority === p
+                        ? PRIORITY_COLOR[p]
+                        : { background: "var(--bg-primary)", color: "var(--text-tertiary)" }),
                       borderRight: i < arr.length - 1 ? "1px solid var(--border)" : "none",
                     }}
                   >

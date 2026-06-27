@@ -95,23 +95,27 @@ export function Pagination({ total, page, pageSize, onChange }: Props) {
         </button>
       </div>
 
-      <div className="flex items-center gap-2">
-        <select
-          value={pageSize}
-          onChange={(e) => onChange(1, Number(e.target.value))}
-          className="px-2 py-1 rounded text-xs outline-none"
-          style={{
-            background: "var(--bg-primary)",
-            border: "1px solid var(--border)",
-            color: "var(--text-primary)",
-          }}
+      <div className="flex items-center gap-1.5">
+        <span style={{ color: "var(--text-tertiary)" }}>{t.pageSize}</span>
+        <div
+          className="flex rounded-md overflow-hidden"
+          style={{ border: "1px solid var(--border)" }}
         >
-          {PAGE_SIZES.map((s) => (
-            <option key={s} value={s}>
-              {s} {t.pageSize}
-            </option>
+          {PAGE_SIZES.map((s, i) => (
+            <button
+              key={s}
+              onClick={() => onChange(1, s)}
+              className="px-2.5 py-1 text-xs font-medium transition-colors"
+              style={{
+                background: pageSize === s ? "var(--accent)" : "var(--bg-hover)",
+                color: pageSize === s ? "var(--text-on-accent)" : "var(--text-secondary)",
+                borderRight: i < PAGE_SIZES.length - 1 ? "1px solid var(--border)" : "none",
+              }}
+            >
+              {s}
+            </button>
           ))}
-        </select>
+        </div>
       </div>
     </div>
   );

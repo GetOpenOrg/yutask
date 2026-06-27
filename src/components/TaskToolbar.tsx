@@ -12,6 +12,24 @@ interface Props {
 const STATUSES = ["todo", "in_progress", "done"] as const;
 const PRIORITIES = ["high", "medium", "low"] as const;
 
+const STATUS_COLOR: Record<string, { background: string; color: string }> = {
+  todo:        { background: "rgba(142,142,147,0.18)", color: "var(--text-secondary)" },
+  in_progress: { background: "rgba(10,132,255,0.15)",  color: "var(--accent)" },
+  done:        { background: "rgba(48,209,88,0.18)",   color: "var(--success)" },
+};
+
+const PRIORITY_COLOR: Record<string, { background: string; color: string }> = {
+  high:   { background: "rgba(255,69,58,0.15)",   color: "var(--danger)" },
+  medium: { background: "rgba(255,159,10,0.18)",  color: "var(--warning)" },
+  low:    { background: "rgba(142,142,147,0.18)", color: "var(--text-secondary)" },
+};
+
+const INACTIVE_CHIP = {
+  background: "var(--bg-hover)",
+  color: "var(--text-secondary)",
+  border: "1px solid var(--border)",
+};
+
 export function TaskToolbar({ params, onChange, selectedCount, onBulkDelete }: Props) {
   const { t } = useT();
 
@@ -33,11 +51,11 @@ export function TaskToolbar({ params, onChange, selectedCount, onBulkDelete }: P
   const priorityLabel = (p: string) =>
     ({ high: t.priorityHigh, medium: t.priorityMedium, low: t.priorityLow }[p] ?? p);
 
-  const chipStyle = (active: boolean) => ({
-    background: active ? "var(--accent)" : "var(--bg-hover)",
-    color: active ? "var(--text-on-accent)" : "var(--text-secondary)",
-    border: "1px solid " + (active ? "var(--accent)" : "var(--border)"),
-  });
+  const statusChipStyle = (s: string, active: boolean) =>
+    active ? { ...STATUS_COLOR[s], border: "1px solid transparent" } : INACTIVE_CHIP;
+
+  const priorityChipStyle = (p: string, active: boolean) =>
+    active ? { ...PRIORITY_COLOR[p], border: "1px solid transparent" } : INACTIVE_CHIP;
 
   return (
     <div
@@ -77,7 +95,7 @@ export function TaskToolbar({ params, onChange, selectedCount, onBulkDelete }: P
             key={s}
             onClick={() => toggleStatus(s)}
             className="px-2.5 py-0.5 rounded-full text-xs font-medium transition-colors"
-            style={chipStyle((params.statuses ?? []).includes(s))}
+            style={statusChipStyle(s, (params.statuses ?? []).includes(s))}
           >
             {statusLabel(s)}
           </button>
@@ -91,7 +109,7 @@ export function TaskToolbar({ params, onChange, selectedCount, onBulkDelete }: P
             key={p}
             onClick={() => togglePriority(p)}
             className="px-2.5 py-0.5 rounded-full text-xs font-medium transition-colors"
-            style={chipStyle((params.priorities ?? []).includes(p))}
+            style={priorityChipStyle(p, (params.priorities ?? []).includes(p))}
           >
             {priorityLabel(p)}
           </button>
