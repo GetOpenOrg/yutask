@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback } from "react";
 import { useT } from "./i18n";
+import { useTheme } from "./contexts/ThemeContext";
 import { TaskToolbar } from "./components/TaskToolbar";
 import { TaskTable } from "./components/TaskTable";
 import { TaskFormModal } from "./components/TaskFormModal";
@@ -11,7 +12,8 @@ import type { Task, TaskPayload, ListParams, TaskPage } from "./types";
 const DEFAULT_PARAMS: ListParams = { page: 1, page_size: 20 };
 
 export default function App() {
-  const { t } = useT();
+  const { t, lang, setLang } = useT();
+  const { theme, setTheme } = useTheme();
   const [page, setPage] = useState<TaskPage>({ items: [], total: 0, page: 1, page_size: 20 });
   const [params, setParams] = useState<ListParams>(DEFAULT_PARAMS);
   const [loading, setLoading] = useState(false);
@@ -25,16 +27,14 @@ export default function App() {
     setLoading(true);
     try {
       const result = await api.listTasks(params);
-      // Correct out-of-range page (e.g., after deleting last item on last page)
       const totalPages = Math.max(1, Math.ceil(result.total / (params.page_size ?? 20)));
       if (result.items.length === 0 && result.page > 1 && result.total > 0) {
         setParams((prev) => ({ ...prev, page: totalPages }));
         return;
       }
       setPage(result);
-      // Deselect rows that are no longer in the current page
       setSelectedIds((prev) => {
-        const visible = new Set(result.items.map((t) => t.id));
+        const visible = new Set(result.items.map((task) => task.id));
         return new Set([...prev].filter((id) => visible.has(id)));
       });
     } catch (err) {
@@ -54,7 +54,6 @@ export default function App() {
   const handleSortChange = (field: string) => {
     setParams((prev) => {
       if (prev.sort_by === field) {
-        // Cycle: asc → desc → remove sort
         if (prev.sort_dir === "asc") return { ...prev, sort_dir: "desc", page: 1 };
         return { ...prev, sort_by: undefined, sort_dir: undefined, page: 1 };
       }
@@ -122,15 +121,30 @@ export default function App() {
     setSelectedIds(new Set());
   };
 
+  const themeSegment = (["light", "dark", "system"] as const).map((th) => (
+    <button
+      key={th}
+      onClick={() => setTheme(th)}
+      className="px-2.5 py-1 text-xs font-medium transition-colors"
+      style={{
+        background: theme === th ? "var(--accent)" : "transparent",
+        color: theme === th ? "var(--text-on-accent)" : "var(--text-secondary)",
+      }}
+    >
+      {{ light: t.themeLight, dark: t.themeDark, system: t.themeSystem }[th]}
+    </button>
+  ));
+
   return (
     <div
       className="flex flex-col h-screen"
       style={{ background: "var(--bg-primary)" }}
     >
-      {/* Window title bar */}
+      {/* Header / title bar */}
       <header
-        className="px-5 py-3 flex items-center border-b"
+        className="px-4 flex items-center gap-3 border-b"
         style={{
+          height: "48px",
           background: "var(--bg-surface)",
           borderColor: "var(--border)",
           boxShadow: "var(--shadow-sm)",
@@ -139,18 +153,49 @@ export default function App() {
         <h1 className="text-sm font-semibold" style={{ color: "var(--text-primary)" }}>
           {t.appTitle}
         </h1>
-        <span className="ml-3 text-xs" style={{ color: "var(--text-tertiary)" }}>
-          {page.total} items
+        <span className="text-xs" style={{ color: "var(--text-tertiary)" }}>
+          {page.total}
         </span>
+
+        <div className="ml-auto flex items-center gap-2">
+          {/* Theme segmented control */}
+          <div
+            className="flex rounded-lg overflow-hidden"
+            style={{ border: "1px solid var(--border)" }}
+          >
+            {themeSegment}
+          </div>
+
+          {/* Language toggle */}
+          <button
+            onClick={() => setLang(lang === "zh" ? "en" : "zh")}
+            className="px-3 py-1 rounded-lg text-xs font-medium transition-colors"
+            style={{
+              background: "var(--bg-hover)",
+              border: "1px solid var(--border)",
+              color: "var(--text-secondary)",
+            }}
+          >
+            {lang === "zh" ? "EN" : "中文"}
+          </button>
+
+          {/* New task */}
+          <button
+            onClick={handleAdd}
+            className="px-3 py-1.5 rounded-lg text-sm font-medium whitespace-nowrap"
+            style={{ background: "var(--accent)", color: "var(--text-on-accent)" }}
+          >
+            + {t.addTask}
+          </button>
+        </div>
       </header>
 
-      {/* Toolbar */}
+      {/* Toolbar: search + filter chips */}
       <TaskToolbar
         params={params}
         onChange={handleParamsChange}
         selectedCount={selectedIds.size}
         onBulkDelete={() => setBulkDeleteOpen(true)}
-        onAdd={handleAdd}
       />
 
       {/* Table */}

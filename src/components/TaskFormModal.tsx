@@ -117,29 +117,49 @@ export function TaskFormModal({ open, task, onSubmit, onClose }: Props) {
           <div className="grid grid-cols-2 gap-3">
             <div>
               <label className={labelClass} style={labelStyle}>{t.fieldStatus}</label>
-              <select
-                className={inputClass}
-                style={inputStyle}
-                value={form.status}
-                onChange={(e) => setForm({ ...form, status: e.target.value as TaskPayload["status"] })}
+              <div
+                className="flex rounded-lg overflow-hidden"
+                style={{ border: "1px solid var(--border)" }}
               >
-                <option value="todo">{t.statusTodo}</option>
-                <option value="in_progress">{t.statusInProgress}</option>
-                <option value="done">{t.statusDone}</option>
-              </select>
+                {(["todo", "in_progress", "done"] as const).map((s, i, arr) => (
+                  <button
+                    key={s}
+                    type="button"
+                    onClick={() => setForm({ ...form, status: s })}
+                    className="flex-1 py-1.5 text-xs font-medium transition-colors"
+                    style={{
+                      background: form.status === s ? "var(--accent)" : "var(--bg-primary)",
+                      color: form.status === s ? "var(--text-on-accent)" : "var(--text-secondary)",
+                      borderRight: i < arr.length - 1 ? "1px solid var(--border)" : "none",
+                    }}
+                  >
+                    {{ todo: t.statusTodo, in_progress: t.statusInProgress, done: t.statusDone }[s]}
+                  </button>
+                ))}
+              </div>
             </div>
             <div>
               <label className={labelClass} style={labelStyle}>{t.fieldPriority}</label>
-              <select
-                className={inputClass}
-                style={inputStyle}
-                value={form.priority}
-                onChange={(e) => setForm({ ...form, priority: e.target.value as TaskPayload["priority"] })}
+              <div
+                className="flex rounded-lg overflow-hidden"
+                style={{ border: "1px solid var(--border)" }}
               >
-                <option value="high">{t.priorityHigh}</option>
-                <option value="medium">{t.priorityMedium}</option>
-                <option value="low">{t.priorityLow}</option>
-              </select>
+                {(["high", "medium", "low"] as const).map((p, i, arr) => (
+                  <button
+                    key={p}
+                    type="button"
+                    onClick={() => setForm({ ...form, priority: p })}
+                    className="flex-1 py-1.5 text-xs font-medium transition-colors"
+                    style={{
+                      background: form.priority === p ? "var(--accent)" : "var(--bg-primary)",
+                      color: form.priority === p ? "var(--text-on-accent)" : "var(--text-secondary)",
+                      borderRight: i < arr.length - 1 ? "1px solid var(--border)" : "none",
+                    }}
+                  >
+                    {{ high: t.priorityHigh, medium: t.priorityMedium, low: t.priorityLow }[p]}
+                  </button>
+                ))}
+              </div>
             </div>
           </div>
           <div>
