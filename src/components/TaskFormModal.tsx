@@ -10,16 +10,18 @@ interface Props {
   onClose: () => void;
 }
 
+const GRAY_ACTIVE = { background: "rgba(142,142,147,0.28)", color: "var(--text-primary)" };
+
 const STATUS_COLOR: Record<string, { background: string; color: string }> = {
-  todo:        { background: "rgba(142,142,147,0.18)", color: "var(--text-secondary)" },
-  in_progress: { background: "rgba(10,132,255,0.15)",  color: "var(--accent)" },
-  done:        { background: "rgba(48,209,88,0.18)",   color: "var(--success)" },
+  todo:        GRAY_ACTIVE,
+  in_progress: { background: "rgba(10,132,255,0.15)", color: "var(--accent)" },
+  done:        { background: "rgba(48,209,88,0.18)",  color: "var(--success)" },
 };
 
 const PRIORITY_COLOR: Record<string, { background: string; color: string }> = {
-  high:   { background: "rgba(255,69,58,0.15)",   color: "var(--danger)" },
-  medium: { background: "rgba(255,159,10,0.18)",  color: "var(--warning)" },
-  low:    { background: "rgba(142,142,147,0.18)", color: "var(--text-secondary)" },
+  high:   { background: "rgba(255,69,58,0.15)",  color: "var(--danger)" },
+  medium: { background: "rgba(255,159,10,0.18)", color: "var(--warning)" },
+  low:    GRAY_ACTIVE,
 };
 
 const blank: TaskPayload = {

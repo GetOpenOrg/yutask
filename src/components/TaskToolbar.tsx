@@ -12,16 +12,23 @@ interface Props {
 const STATUSES = ["todo", "in_progress", "done"] as const;
 const PRIORITIES = ["high", "medium", "low"] as const;
 
-const STATUS_COLOR: Record<string, { background: string; color: string }> = {
-  todo:        { background: "rgba(142,142,147,0.18)", color: "var(--text-secondary)" },
-  in_progress: { background: "rgba(10,132,255,0.15)",  color: "var(--accent)" },
-  done:        { background: "rgba(48,209,88,0.18)",   color: "var(--success)" },
+// 灰色系（待办/低）激活态：用深背景 + 加深边框 + 主色文字，与未激活明显区分
+const GRAY_ACTIVE = {
+  background: "rgba(142,142,147,0.28)",
+  color: "var(--text-primary)",
+  border: "1px solid var(--border-strong)",
 };
 
-const PRIORITY_COLOR: Record<string, { background: string; color: string }> = {
-  high:   { background: "rgba(255,69,58,0.15)",   color: "var(--danger)" },
-  medium: { background: "rgba(255,159,10,0.18)",  color: "var(--warning)" },
-  low:    { background: "rgba(142,142,147,0.18)", color: "var(--text-secondary)" },
+const STATUS_ACTIVE: Record<string, ReturnType<typeof Object.assign>> = {
+  todo:        GRAY_ACTIVE,
+  in_progress: { background: "rgba(10,132,255,0.15)",  color: "var(--accent)",   border: "1px solid rgba(10,132,255,0.4)" },
+  done:        { background: "rgba(48,209,88,0.18)",   color: "var(--success)",  border: "1px solid rgba(48,209,88,0.4)" },
+};
+
+const PRIORITY_ACTIVE: Record<string, ReturnType<typeof Object.assign>> = {
+  high:   { background: "rgba(255,69,58,0.15)",   color: "var(--danger)",   border: "1px solid rgba(255,69,58,0.4)" },
+  medium: { background: "rgba(255,159,10,0.18)",  color: "var(--warning)",  border: "1px solid rgba(255,159,10,0.4)" },
+  low:    GRAY_ACTIVE,
 };
 
 const INACTIVE_CHIP = {
@@ -52,10 +59,10 @@ export function TaskToolbar({ params, onChange, selectedCount, onBulkDelete }: P
     ({ high: t.priorityHigh, medium: t.priorityMedium, low: t.priorityLow }[p] ?? p);
 
   const statusChipStyle = (s: string, active: boolean) =>
-    active ? { ...STATUS_COLOR[s], border: "1px solid transparent" } : INACTIVE_CHIP;
+    active ? STATUS_ACTIVE[s] : INACTIVE_CHIP;
 
   const priorityChipStyle = (p: string, active: boolean) =>
-    active ? { ...PRIORITY_COLOR[p], border: "1px solid transparent" } : INACTIVE_CHIP;
+    active ? PRIORITY_ACTIVE[p] : INACTIVE_CHIP;
 
   return (
     <div
