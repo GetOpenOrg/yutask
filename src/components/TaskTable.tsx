@@ -282,7 +282,7 @@ export function TaskTable({
                 <tr
                   key={task.id}
                   onClick={() => onRowClick(task)}
-                  style={{ background: rowBg }}
+                  style={{ background: rowBg, opacity: task.archived ? 0.5 : 1 }}
                   className="cursor-pointer transition-colors hover:opacity-90"
                 >
                   {/* Checkbox */}
@@ -309,7 +309,17 @@ export function TaskTable({
 
                   {/* Title */}
                   <td className="px-4 py-2.5 align-middle truncate font-medium text-sm" style={tdStyle}>
-                    {highlight(task.title, params.search)}
+                    <span style={task.archived ? { fontStyle: "italic" } : undefined}>
+                      {highlight(task.title, params.search)}
+                    </span>
+                    {task.archived && (
+                      <span
+                        className="ml-1.5 px-1 py-0 rounded text-[10px] font-normal align-middle"
+                        style={{ background: "var(--fill-gray)", color: "var(--text-tertiary)" }}
+                      >
+                        已归档
+                      </span>
+                    )}
                   </td>
 
                   {/* Description — 2-line clamp, wraps within column width */}
