@@ -85,7 +85,7 @@ pub async fn list_tasks(
         }
         (Some(col), Some(dir)) if SORT_WHITELIST.contains(&col) => {
             let direction = if dir == "desc" { "DESC" } else { "ASC" };
-            format!("ORDER BY {} {}", col, direction)
+            format!("ORDER BY {} {} NULLS LAST, created_at DESC", col, direction)
         }
         _ => "ORDER BY created_at DESC".to_string(),
     };

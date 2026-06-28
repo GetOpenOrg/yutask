@@ -332,16 +332,6 @@ export default function App() {
           userSelect: "none",
         }}
       >
-        {/* Title — absolutely centered; div receives drag events, h1 passes through */}
-        <div
-          data-tauri-drag-region
-          className="absolute inset-0 flex items-center justify-center"
-        >
-          <h1 className="text-xs font-semibold" style={{ color: "var(--text-primary)", pointerEvents: "none" }}>
-            {t.appTitle}
-          </h1>
-        </div>
-
         {/* Right controls — compact */}
         <div
           className="absolute right-2 inset-y-0 flex items-center gap-1"
