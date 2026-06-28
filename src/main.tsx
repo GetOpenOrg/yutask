@@ -4,16 +4,29 @@ import { LangProvider } from "./i18n";
 import { ThemeProvider } from "./contexts/ThemeContext";
 import { ToastProvider } from "./components/Toast";
 import App from "./App";
+import AboutWindow from "./AboutWindow";
 import "./App.css";
 
-ReactDOM.createRoot(document.getElementById("root") as HTMLElement).render(
-  <React.StrictMode>
-    <LangProvider>
+const windowType = new URLSearchParams(window.location.search).get("window");
+
+if (windowType === "about") {
+  ReactDOM.createRoot(document.getElementById("root") as HTMLElement).render(
+    <React.StrictMode>
       <ThemeProvider>
-        <ToastProvider>
-          <App />
-        </ToastProvider>
+        <AboutWindow />
       </ThemeProvider>
-    </LangProvider>
-  </React.StrictMode>
-);
+    </React.StrictMode>
+  );
+} else {
+  ReactDOM.createRoot(document.getElementById("root") as HTMLElement).render(
+    <React.StrictMode>
+      <LangProvider>
+        <ThemeProvider>
+          <ToastProvider>
+            <App />
+          </ToastProvider>
+        </ThemeProvider>
+      </LangProvider>
+    </React.StrictMode>
+  );
+}
