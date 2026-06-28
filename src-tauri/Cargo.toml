@@ -2,7 +2,10 @@
 name = "yutask"
 version = "0.1.0"
 description = "YuTask — 个人桌面任务管理器"
-authors = ["yuwei"]
+authors = ["GetOpen <hello@getopen.org>"]
+license = "MIT"
+repository = "https://github.com/GetOpenOrg/yutask"
+homepage = "https://getopen.org"
 edition = "2021"
 
 # See more keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html

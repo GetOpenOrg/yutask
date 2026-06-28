@@ -1,8 +1,15 @@
 {
-  "name": "tauri-sqlite-table",
+  "name": "yutask",
   "private": true,
   "version": "0.1.0",
   "type": "module",
+  "license": "MIT",
+  "author": "GetOpen <hello@getopen.org>",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/GetOpenOrg/yutask"
+  },
+  "homepage": "https://getopen.org",
   "scripts": {
     "dev": "vite",
     "start": "node scripts/dev.js",
@@ -12,7 +19,9 @@
   },
   "dependencies": {
     "@tauri-apps/api": "^2.11.1",
+    "@tauri-apps/plugin-autostart": "^2.5.1",
     "@tauri-apps/plugin-opener": "^2.5.4",
+    "@tauri-apps/plugin-store": "^2.4.3",
     "react": "^19.2.7",
     "react-dom": "^19.2.7"
   },

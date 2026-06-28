@@ -84,7 +84,7 @@ pub fn open_about_window(app: &AppHandle) {
         WebviewUrl::App("index.html?window=about".into()),
     )
     .title("关于 YuTask")
-    .inner_size(360.0, 280.0)
+    .inner_size(400.0, 380.0)
     .resizable(false)
     .center()
     .build()
