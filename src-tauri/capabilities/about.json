@@ -4,6 +4,7 @@
   "description": "Capabilities for the About window",
   "windows": ["about"],
   "permissions": [
-    "core:default"
+    "core:default",
+    "core:window:allow-close"
   ]
 }
