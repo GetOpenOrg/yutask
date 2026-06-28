@@ -369,3 +369,9 @@ pub async fn send_due_notifications(
     crate::notifications::send_due_notifications(&app, pool.inner(), days_ahead.unwrap_or(1));
     Ok(())
 }
+
+#[tauri::command]
+pub async fn open_settings_window(app: tauri::AppHandle) -> Result<(), AppError> {
+    crate::menu::open_settings_window(&app);
+    Ok(())
+}

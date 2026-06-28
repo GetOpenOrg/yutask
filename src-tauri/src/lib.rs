@@ -5,7 +5,7 @@ mod models;
 mod notifications;
 mod tray;
 
-use commands::{archive_task, bulk_archive_tasks, bulk_delete_tasks, bulk_unarchive_tasks, bulk_update_status, create_task, delete_task, get_task_counts, list_tasks, send_due_notifications, sync_tray, unarchive_task, update_task};
+use commands::{archive_task, bulk_archive_tasks, bulk_delete_tasks, bulk_unarchive_tasks, bulk_update_status, create_task, delete_task, get_task_counts, list_tasks, open_settings_window, send_due_notifications, sync_tray, unarchive_task, update_task};
 use tauri::Manager;
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
@@ -50,6 +50,7 @@ pub fn run() {
             unarchive_task,
             sync_tray,
             send_due_notifications,
+            open_settings_window,
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");

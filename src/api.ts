@@ -46,3 +46,6 @@ export const syncTray = (): Promise<void> =>
 
 export const sendDueNotifications = (daysAhead?: number): Promise<void> =>
   invoke("send_due_notifications", { daysAhead: daysAhead ?? 1 });
+
+export const openSettingsWindow = (): Promise<void> =>
+  invoke("open_settings_window");

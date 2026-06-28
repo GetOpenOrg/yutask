@@ -12,7 +12,6 @@ import { TaskDetailPanel } from "./components/TaskDetailPanel";
 import { TaskFormModal } from "./components/TaskFormModal";
 import { ConfirmDialog } from "./components/ConfirmDialog";
 import { Pagination } from "./components/Pagination";
-import { SettingsPanel } from "./components/SettingsPanel";
 import * as api from "./api";
 import type { Task, TaskCounts, TaskPayload, ListParams, TaskPage } from "./types";
 
@@ -54,7 +53,6 @@ export default function App() {
   const [bulkDeleteOpen, setBulkDeleteOpen] = useState(false);
   const [pendingDeleteIds, setPendingDeleteIds] = useState<Set<number>>(new Set());
   const [showArchived, setShowArchived] = useState(false);
-  const [settingsOpen, setSettingsOpen] = useState(false);
   const [closeToTray, setCloseToTray] = useState(true);
 
   const fetchTasks = useCallback(async () => {
@@ -111,7 +109,9 @@ export default function App() {
   }, []);
 
   useEffect(() => {
-    const unlisten = listen("menu-open-settings", () => setSettingsOpen(true));
+    const unlisten = listen<{ close_to_tray: boolean }>("settings-changed", (e) => {
+      setCloseToTray(e.payload.close_to_tray);
+    });
     return () => { unlisten.then((f) => f()); };
   }, []);
 
@@ -210,7 +210,7 @@ export default function App() {
       }
       if ((e.key === "," || e.key === "，") && (e.metaKey || e.ctrlKey)) {
         e.preventDefault();
-        setSettingsOpen(true);
+        api.openSettingsWindow().catch(() => {});
         return;
       }
     };
@@ -459,11 +459,6 @@ export default function App() {
           onTagClick={handleTagClick}
           onArchive={handleArchive}
           onUnarchive={handleUnarchive}
-        />
-        <SettingsPanel
-          open={settingsOpen}
-          onClose={() => setSettingsOpen(false)}
-          onCloseToTrayChange={setCloseToTray}
         />
       </div>
 

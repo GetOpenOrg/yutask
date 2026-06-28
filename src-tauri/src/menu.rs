@@ -52,10 +52,7 @@ pub fn setup_menu(app: &AppHandle) -> tauri::Result<()> {
 
     app.on_menu_event(|app, event| match event.id().as_ref() {
         "app_about" => open_about_window(app),
-        "app_preferences" => {
-            show_main_window(app);
-            app.emit("menu-open-settings", ()).ok();
-        }
+        "app_preferences" => open_settings_window(app),
         "app_new_task" => {
             show_main_window(app);
             app.emit("tray-new-task", ()).ok();
@@ -85,6 +82,25 @@ pub fn open_about_window(app: &AppHandle) {
     )
     .title("关于 YuTask")
     .inner_size(400.0, 380.0)
+    .resizable(false)
+    .center()
+    .build()
+    .ok();
+}
+
+pub fn open_settings_window(app: &AppHandle) {
+    if let Some(win) = app.get_webview_window("settings") {
+        win.show().ok();
+        win.set_focus().ok();
+        return;
+    }
+    WebviewWindowBuilder::new(
+        app,
+        "settings",
+        WebviewUrl::App("index.html?window=settings".into()),
+    )
+    .title("偏好设置")
+    .inner_size(460.0, 480.0)
     .resizable(false)
     .center()
     .build()
