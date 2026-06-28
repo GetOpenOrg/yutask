@@ -232,16 +232,18 @@
 |------|------|------|
 | 1 | Bundle ID → `io.github.maxwellyu1024.yutask` | 有用户数据后难改，必须先于任何发布 |
 | 2 | MIT LICENSE + README | 开源仓库门面，上 GitHub 前必备 |
-| 3 | GitHub Actions 三端自动打包 | 所有分发渠道的产物来源，是一切的前提 |
-| 4 | tauri-plugin-updater 自动更新 | 一旦发布就需要更新通道 |
+| 3 | localStorage → tauri-plugin-store 全量迁移 | v1.0.0 前做掉，避免上线后处理存量用户迁移；4 处：排序/分页（App.tsx）、主题（ThemeContext）、语言（i18n）、列宽（TaskTable） |
+| 4 | GitHub Actions 三端自动打包 | 所有分发渠道的产物来源，是一切的前提 |
+| 5 | tauri-plugin-updater 自动更新 | 一旦发布就需要更新通道 |
 
 ### 阶段二：无门槛 / 低门槛渠道（无需审核、无需付费账号）
 
-| 顺序 | 渠道 | 前提 | 说明 |
-|------|------|------|------|
-| 5 | **GitHub Releases** 正式发布 v1.0.0 | 阶段一完成 | 主渠道，其余渠道都依赖它的产物 |
-| 6 | **Winget**（Windows）| `.exe`/`.msi` 上传到 Releases | 只需向 `winget-pkgs` 提交一个 YAML manifest PR，无需账号，无需签名 |
-| 7 | **AUR**（Linux Arch）| `.AppImage` 上传到 Releases | 写 PKGBUILD 打包 AppImage 为 `yutask-bin`，发布到 AUR，无需审核，无需签名 |
+| 顺序 | 渠道/任务 | 前提 | 说明 |
+|------|---------|------|------|
+| 6 | **GitHub Releases** 正式发布 v1.0.0 | 阶段一完成 | 主渠道，其余渠道都依赖它的产物 |
+| 7 | **新建/编辑弹窗合并到抽屉** | 无 | 纯 UI 工作，零外部依赖；第一版发布时做好，用户体验更完整，不留历史包袱 |
+| 8 | **Winget**（Windows）| `.exe`/`.msi` 上传到 Releases | 只需向 `winget-pkgs` 提交一个 YAML manifest PR，无需账号，无需签名 |
+| 9 | **AUR**（Linux Arch）| `.AppImage` 上传到 Releases | 写 PKGBUILD 打包 AppImage 为 `yutask-bin`，发布到 AUR，无需审核，无需签名 |
 
 ### 阶段三：低门槛渠道（一次性费用或仅需审核，无沙盒限制）
 
@@ -252,13 +254,11 @@
 | 10 | **Homebrew Cask**（macOS）| macOS 签名完成 | 向 `homebrew-cask` 提 PR，`brew install --cask yutask` |
 | 11 | Windows 代码签名（可选）| 代码签名证书（约 $200-400/年）| 消除 SmartScreen 警告；通过 Microsoft Store 分发时可不需要 |
 
-### 阶段四：功能完善（配合后续渠道上架）
+### 阶段四：功能完善（Flathub 上架前提）
 
 | 顺序 | 任务 | 说明 |
 |------|------|------|
-| 12 | localStorage → tauri-plugin-store 全量迁移 | 统一存储，跨平台数据一致 |
-| 13 | SQLite 路径自定义 | 云同步场景；Flathub 沙盒路径限制需先解决此项 |
-| 14 | 新建/编辑弹窗合并到抽屉 | UX 升级，提升产品完整度 |
+| 14 | SQLite 路径自定义 | 云同步场景；Flathub 沙盒路径限制的前置条件，上架前必须完成 |
 
 ### 阶段五：高门槛渠道（有沙盒限制，需额外适配）
 
