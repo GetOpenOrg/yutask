@@ -151,7 +151,7 @@
 |------|------|--------|------|
 | ✅ | 应用重命名为 YuTask | 高 | productName、Cargo.toml name、窗口标题、crate name 全部更新 |
 | ✅ | 应用图标 | 高 | AI 生成 Y 字母蓝色图标，`pnpm tauri icon` 生成全套尺寸 |
-| 📋 | Bundle ID 改为 GitHub 格式 | 高 | `com.yuwei.yutask` → `io.github.maxwellyu1024.yutask`；数据目录路径随之变更，需提示用户迁移 |
+| ✅ | Bundle ID 更新 | 高 | `com.yuwei.yutask` → `org.getopen.yutask`（基于 getopen.org 域名反转）；数据目录路径随之变更，需提示用户迁移 |
 | 📋 | MIT 开源协议 | 高 | 根目录添加 `LICENSE`（MIT），`Cargo.toml` + `package.json` 补充 `license` 字段 |
 | 📋 | README.md | 高 | 功能截图、安装方式、构建说明、贡献指南，中英双语 |
 | 📋 | localStorage 全量迁移到 tauri-plugin-store | 中 | 剩余 4 处：排序偏好/分页大小（App.tsx）、主题（ThemeContext）、语言（i18n）、列宽（TaskTable）；统一写入 `ui.json` |
@@ -193,7 +193,7 @@
 | 3 | 📋 | **AUR** | Linux (Arch) | 无签名、无审核、无费用 | `.AppImage` 上传到 Releases | 写 PKGBUILD 直接打包 AppImage 为 `yutask-bin`，发布到 AUR；`yay -S yutask-bin` |
 | 4 | 📋 | **Microsoft Store** | Windows | $19 一次性账号 + Store 审核（1-3 天）、无沙盒限制 | MSIX 打包（Tauri 原生支持） | `tauri.conf.json` 加 `"msix"` target 即可构建；配置 `publisherDisplayName`；无需代码签名证书 |
 | 5 | 📋 | **Homebrew Cask** | macOS | macOS 签名 + 公证（$99/年 Apple 开发者账号）+ PR 审核 | macOS 代码签名完成 | 向 `homebrew/homebrew-cask` 提 PR；`brew install --cask yutask`；`sha256` 必须与 Release 产物一致 |
-| 6 | 📋 | **Flathub** | Linux (全发行版) | Flatpak 沙盒配置 + Flathub 审核（1-2 周）+ 各权限申请 | SQLite 路径自定义完成 | 申请 `io.github.maxwellyu1024.YuTask`；为 DB 路径、通知、自启动分别申请 Flatpak 权限；覆盖 Ubuntu/Fedora/Debian |
+| 6 | 📋 | **Flathub** | Linux (全发行版) | Flatpak 沙盒配置 + Flathub 审核（1-2 周）+ 各权限申请 | SQLite 路径自定义完成 | 申请 `org.getopen.YuTask`；为 DB 路径、通知、自启动分别申请 Flatpak 权限；覆盖 Ubuntu/Fedora/Debian |
 | 7 | 📋 | **Mac App Store** | macOS | 最严格沙盒 + $99/年账号 + 大量代码改造 + 审核 1-3 天 | 沙盒适配完成 | App Sandbox + Security-Scoped Bookmarks（自定义路径）+ SMAppService（自启动）+ Entitlements；改造量最大 |
 
 ### 各渠道注意事项
@@ -214,7 +214,7 @@
 - 新版本可用 Homebrew autobump bot 自动提 PR
 
 **Flathub**
-- SQLite 文件默认只能存在 `$XDG_DATA_HOME/io.github.maxwellyu1024.YuTask/` 下，需先完成「SQLite 路径自定义」
+- SQLite 文件默认只能存在 `$XDG_DATA_HOME/org.getopen.YuTask/` 下，需先完成「SQLite 路径自定义」
 - 通知权限：`--talk-name=org.freedesktop.Notifications`
 - 自启动权限：`--filesystem=~/.config/autostart:create`
 
@@ -230,7 +230,7 @@
 
 | 顺序 | 任务 | 说明 |
 |------|------|------|
-| 1 | Bundle ID → `io.github.maxwellyu1024.yutask` | 有用户数据后难改，必须先于任何发布 |
+| 1 | Bundle ID → `org.getopen.yutask` | 有用户数据后难改，必须先于任何发布 |
 | 2 | MIT LICENSE + README | 开源仓库门面，上 GitHub 前必备 |
 | 3 | localStorage → tauri-plugin-store 全量迁移 | v1.0.0 前做掉，避免上线后处理存量用户迁移；4 处：排序/分页（App.tsx）、主题（ThemeContext）、语言（i18n）、列宽（TaskTable） |
 | 4 | GitHub Actions 三端自动打包 | 所有分发渠道的产物来源，是一切的前提 |

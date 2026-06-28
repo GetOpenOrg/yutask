@@ -79,13 +79,32 @@ export default function AboutWindow() {
         }}
       />
 
+      <a
+        href="https://getopen.org"
+        target="_blank"
+        rel="noreferrer"
+        style={{
+          fontSize: 12,
+          color: "var(--text-secondary)",
+          textDecoration: "none",
+        }}
+        onMouseEnter={(e) => {
+          (e.currentTarget as HTMLAnchorElement).style.textDecoration = "underline";
+        }}
+        onMouseLeave={(e) => {
+          (e.currentTarget as HTMLAnchorElement).style.textDecoration = "none";
+        }}
+      >
+        getopen.org
+      </a>
+
       <div
         style={{
           fontSize: 11,
           color: "var(--text-tertiary)",
         }}
       >
-        © 2026 yuwei
+        © 2026 GetOpen
       </div>
 
       <button
