@@ -164,39 +164,93 @@
 
 ## 十、发布与分发
 
+### 10.1 构建基础设施
+
 | 状态 | 任务 | 优先级 | 说明 |
 |------|------|--------|------|
 | 📋 | GitHub Actions 三端自动打包 | 高 | 推送 `v*` tag 触发；matrix: macos-latest / windows-latest / ubuntu-22.04；产物上传到 GitHub Releases |
 | 📋 | tauri-plugin-updater 自动更新 | 高 | 启动时检查新版本，弹提示后下载安装；更新端点指向 GitHub Releases `latest.json` |
-| 📋 | 签名配置 | 高 | macOS: `APPLE_CERTIFICATE` + `APPLE_ID` GitHub Secrets；Windows: 可选代码签名证书（无证书会触发 SmartScreen 警告） |
-| 📋 | Homebrew Cask 提交 | 中 | 向 `homebrew/homebrew-cask` 提交 PR，支持 `brew install --cask yutask` |
-| 💡 | Winget 提交 | 低 | 向 `microsoft/winget-pkgs` 提交 manifest，支持 `winget install yutask` |
-| 💡 | AUR 发布 | 低 | 为 Arch Linux 用户发布 PKGBUILD 到 AUR |
-| 💡 | Flathub 发布 | 低 | Linux 沙盒打包，配置较复杂，适合更成熟阶段 |
+| 📋 | macOS 代码签名 | 高 | `APPLE_CERTIFICATE` + `APPLE_ID` + `APPLE_PASSWORD` 写入 GitHub Secrets；Notarization 公证后用户无安全警告 |
+| 📋 | Windows 代码签名 | 中 | 购买 EV 代码签名证书（约 $200-400/年）消除 SmartScreen 警告；或用自签名供个人测试 |
 
-### 发布产物规划（首个公开版本）
+### 发布产物规划
 
 | 平台 | 产物文件 |
 |------|---------|
 | macOS (Apple Silicon) | `YuTask_x.x.x_aarch64.dmg` |
 | macOS (Intel) | `YuTask_x.x.x_x64.dmg` |
 | Windows x64 | `YuTask_x.x.x_x64-setup.exe` + `.msi` |
-| Linux x64 | `YuTask_x.x.x_amd64.deb` + `.AppImage` |
+| Linux x64 | `YuTask_x.x.x_amd64.deb` + `.AppImage` + `.rpm` |
+
+---
+
+### 10.2 分发渠道
+
+| 状态 | 渠道 | 平台 | 难度 | 前提条件 | 说明 |
+|------|------|------|------|---------|------|
+| 📋 | **GitHub Releases** | 全平台 | 低 | GitHub Actions 配置好 | 主渠道；所有渠道的产物来源；`latest.json` 驱动自动更新 |
+| 📋 | **Homebrew Cask** | macOS | 中 | macOS 签名 + 公证完成 | 向 `homebrew/homebrew-cask` 提交 PR；用户 `brew install --cask yutask` 安装；版本升级提 PR 或用 bot 自动化 |
+| 📋 | **Winget** | Windows | 中 | Windows 安装包发布到 Releases | 向 `microsoft/winget-pkgs` 提交 manifest YAML；`winget install YuTask` 安装；每个版本提一次 PR |
+| 📋 | **AUR** | Linux (Arch) | 中 | `.AppImage` 或源码可构建 | 在 AUR 发布 `yutask-bin` 包（直接用 AppImage），写 PKGBUILD；用户 `yay -S yutask-bin` 安装 |
+| 📋 | **Flathub** | Linux (全发行版) | 高 | Flatpak 沙盒配置 + Flathub 审核 | 申请 `io.github.maxwellyu1024.YuTask` 应用 ID；配置 `io.github.maxwellyu1024.YuTask.yml` manifest；沙盒内需为 SQLite 路径、通知、自启动等申请 Flatpak 权限；审核周期约 1-2 周 |
+| 📋 | **Mac App Store** | macOS | 高 | Apple 开发者账号（$99/年）+ 沙盒改造 | 需启用 App Sandbox；SQLite 路径限制在容器目录；通知/自启动需额外 entitlement；审核周期 1-3 天；上架后可触达更多 macOS 用户 |
+| 📋 | **Microsoft Store** | Windows | 高 | MSIX 打包 + 微软开发者账号（$19 一次性） | Tauri 支持生成 MSIX（`targets: ["msi","nsis","msix"]`）；需在 `tauri.conf.json` 配置 `publisherDisplayName`；Store 审核周期 1-3 天 |
+
+### 各渠道注意事项
+
+**Homebrew Cask**
+- `sha256` 哈希和下载 URL 必须精确对应 GitHub Release 产物
+- 新版本需手动（或通过 Homebrew autobump bot）更新 cask 文件
+
+**Flathub**
+- SQLite 文件默认只能存在 `$XDG_DATA_HOME/io.github.maxwellyu1024.YuTask/` 下，自定义路径功能受限
+- 通知权限：`--talk-name=org.freedesktop.Notifications`
+- 自启动权限：`--filesystem=~/.config/autostart:create`
+- 建议先完成「SQLite 路径自定义」功能再做 Flathub，避免沙盒路径问题影响用户数据
+
+**Mac App Store**
+- 沙盒限制最严：不能访问任意文件路径，自定义 DB 路径需用 `NSOpenPanel` + Security-Scoped Bookmarks
+- 不允许 `LaunchAgent` 自启动，需改用 `SMAppService`（macOS 13+）
+- `tauri-plugin-autostart` 需评估是否兼容 MAS 沙盒
+
+**Microsoft Store**
+- MSIX 安装包安装到虚拟化目录，卸载时数据保留在 `%LOCALAPPDATA%\Packages\`
+- 自动更新可通过 Store 分发，也可保留 `tauri-plugin-updater`
 
 ---
 
 ## 近期优先级（建议顺序）
+
+### 阶段一：上线前必做
 
 | 顺序 | 任务 | 原因 |
 |------|------|------|
 | 1 | Bundle ID → `io.github.maxwellyu1024.yutask` | 一旦有用户数据就难改，趁早 |
 | 2 | MIT LICENSE + README | 开源仓库的基础门面 |
 | 3 | GitHub Actions 三端打包 | 验证跨平台可编译，是发布的前提 |
-| 4 | tauri-plugin-updater 自动更新 | 发布后不能没有更新机制 |
-| 5 | localStorage → tauri-plugin-store 迁移 | 统一存储，为跨平台打好基础 |
-| 6 | SQLite 路径自定义 | 高频用户需求（云同步） |
-| 7 | 新建/编辑弹窗合并到抽屉 | 体验升级 |
-| 8 | Homebrew Cask 提交 | 第一个正式分发渠道 |
+| 4 | macOS 代码签名 + 公证 | Homebrew Cask 要求；无签名用户会被系统拦截 |
+| 5 | tauri-plugin-updater 自动更新 | 发布后不能没有更新机制 |
+
+### 阶段二：发布后短期
+
+| 顺序 | 任务 | 原因 |
+|------|------|------|
+| 6 | GitHub Releases 正式发布 v1.0.0 | 所有分发渠道的起点 |
+| 7 | Homebrew Cask 提交 | macOS 用户最自然的安装方式 |
+| 8 | Winget 提交 | Windows 用户包管理器，难度不高 |
+| 9 | AUR 发布（yutask-bin） | Linux Arch 用户，AppImage 直接打包 |
+| 10 | localStorage → tauri-plugin-store 迁移 | 统一存储，跨平台数据一致 |
+| 11 | SQLite 路径自定义 | 云同步场景，Flathub 上架前必须完成 |
+
+### 阶段三：中长期
+
+| 顺序 | 任务 | 原因 |
+|------|------|------|
+| 12 | 新建/编辑弹窗合并到抽屉 | 体验升级 |
+| 13 | Windows 代码签名 | 消除 SmartScreen 警告，提升用户信任 |
+| 14 | Flathub 上架 | Linux 覆盖面最广；需先完成沙盒适配 |
+| 15 | Microsoft Store 上架 | 需 MSIX 打包；触达更多 Windows 用户 |
+| 16 | Mac App Store 上架 | 改造量最大（沙盒限制）；但覆盖面最广 |
 
 ---
 
