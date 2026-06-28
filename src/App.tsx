@@ -15,23 +15,7 @@ import { Pagination } from "./components/Pagination";
 import * as api from "./api";
 import type { Task, TaskCounts, TaskPayload, ListParams, TaskPage } from "./types";
 
-const LS_SORT_BY  = "task-sort-by";
-const LS_SORT_DIR = "task-sort-dir";
-const LS_PAGE_SIZE = "task-page-size";
-
-function loadSavedParams(): Partial<ListParams> {
-  try {
-    return {
-      sort_by:   localStorage.getItem(LS_SORT_BY)  ?? undefined,
-      sort_dir:  (localStorage.getItem(LS_SORT_DIR) ?? undefined) as "asc" | "desc" | undefined,
-      page_size: Number(localStorage.getItem(LS_PAGE_SIZE) ?? 20) || 20,
-    };
-  } catch {
-    return {};
-  }
-}
-
-const DEFAULT_PARAMS: ListParams = { page: 1, page_size: 20, ...loadSavedParams() };
+const DEFAULT_PARAMS: ListParams = { page: 1, page_size: 20 };
 
 const THEME_CYCLE = ["light", "dark", "system"] as const;
 const THEME_ICONS = { light: Sun, dark: Moon, system: Monitor } as const;
@@ -100,6 +84,27 @@ export default function App() {
     initSettings().catch(() => {});
   }, []);
 
+  // On mount, restore sort/page_size preferences from ui.json store
+  useEffect(() => {
+    const initUiParams = async () => {
+      try {
+        const store = await load("ui.json", { defaults: {}, autoSave: true });
+        const sortBy = (await store.get<string>("sort_by")) ?? undefined;
+        const sortDir = (await store.get<string>("sort_dir")) ?? undefined;
+        const pageSize = (await store.get<number>("page_size")) ?? undefined;
+        if (sortBy !== undefined || sortDir !== undefined || pageSize !== undefined) {
+          setParams((prev) => ({
+            ...prev,
+            sort_by: sortBy ?? prev.sort_by,
+            sort_dir: (sortDir ?? prev.sort_dir) as "asc" | "desc" | undefined,
+            page_size: pageSize ?? prev.page_size,
+          }));
+        }
+      } catch {}
+    };
+    initUiParams().catch(() => {});
+  }, []);
+
   useEffect(() => {
     const unlisten = listen("tray-new-task", () => {
       setEditingTask(null);
@@ -143,12 +148,14 @@ export default function App() {
       } else {
         next = { ...prev, sort_by: field, sort_dir: "asc", page: 1 };
       }
-      try {
-        if (next.sort_by)  localStorage.setItem(LS_SORT_BY,  next.sort_by);
-        else               localStorage.removeItem(LS_SORT_BY);
-        if (next.sort_dir) localStorage.setItem(LS_SORT_DIR, next.sort_dir);
-        else               localStorage.removeItem(LS_SORT_DIR);
-      } catch {}
+      load("ui.json", { defaults: {}, autoSave: true })
+        .then(async (store) => {
+          if (next.sort_by !== undefined) await store.set("sort_by", next.sort_by);
+          else await store.delete("sort_by");
+          if (next.sort_dir !== undefined) await store.set("sort_dir", next.sort_dir);
+          else await store.delete("sort_dir");
+        })
+        .catch(() => {});
       return next;
     });
   };
@@ -354,7 +361,9 @@ export default function App() {
   };
 
   const handlePageChange = (newPage: number, newPageSize: number) => {
-    try { localStorage.setItem(LS_PAGE_SIZE, String(newPageSize)); } catch {}
+    load("ui.json", { defaults: {}, autoSave: true })
+      .then((store) => store.set("page_size", newPageSize))
+      .catch(() => {});
     setParams((prev) => ({ ...prev, page: newPage, page_size: newPageSize }));
     setSelectedIds(new Set());
   };

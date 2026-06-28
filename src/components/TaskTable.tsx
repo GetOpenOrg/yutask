@@ -4,6 +4,7 @@ import {
   PencilSimple, Trash,
   CircleNotch, ClipboardText,
 } from "@phosphor-icons/react";
+import { load } from "@tauri-apps/plugin-store";
 import { useT } from "../i18n";
 import type { Task, ListParams } from "../types";
 import { STATUS_STYLE, PRIORITY_STYLE } from "../styles/semantic";
@@ -94,14 +95,7 @@ export function TaskTable({
   const { t } = useT();
   const allSelected = tasks.length > 0 && tasks.every((r) => selectedIds.has(r.id));
   const selectAllRef = useRef<HTMLInputElement>(null);
-  const [colWidths, setColWidths] = useState<Record<string, number>>(() => {
-    try {
-      const saved = localStorage.getItem("task-col-widths");
-      return saved ? { ...DEFAULT_WIDTHS, ...JSON.parse(saved) } : DEFAULT_WIDTHS;
-    } catch {
-      return DEFAULT_WIDTHS;
-    }
-  });
+  const [colWidths, setColWidths] = useState<Record<string, number>>(DEFAULT_WIDTHS);
   const [dragging, setDragging] = useState(false);
 
   useEffect(() => {
@@ -109,6 +103,20 @@ export function TaskTable({
       selectAllRef.current.indeterminate = !allSelected && selectedIds.size > 0;
     }
   }, [allSelected, selectedIds]);
+
+  // On mount, restore saved column widths from store
+  useEffect(() => {
+    const init = async () => {
+      try {
+        const store = await load("ui.json", { defaults: {}, autoSave: true });
+        const saved = await store.get<Record<string, number>>("col_widths");
+        if (saved) {
+          setColWidths((prev) => ({ ...prev, ...saved }));
+        }
+      } catch {}
+    };
+    init();
+  }, []);
 
   // Resize handle drag logic
   const startResize = useCallback((e: React.MouseEvent, colKey: string) => {
@@ -132,12 +140,12 @@ export function TaskTable({
       document.removeEventListener("mouseup", onUp);
       // Persist only resizable column widths after drag ends
       setColWidths((prev) => {
-        try {
-          const toSave = Object.fromEntries(
-            Object.entries(prev).filter(([k]) => RESIZABLE_COLS.has(k))
-          );
-          localStorage.setItem("task-col-widths", JSON.stringify(toSave));
-        } catch {}
+        const toSave = Object.fromEntries(
+          Object.entries(prev).filter(([k]) => RESIZABLE_COLS.has(k))
+        );
+        load("ui.json", { defaults: {}, autoSave: true })
+          .then((store) => store.set("col_widths", toSave))
+          .catch(() => {});
         return prev;
       });
     };

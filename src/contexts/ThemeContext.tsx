@@ -6,6 +6,7 @@ import {
   ReactNode,
   createElement,
 } from "react";
+import { load } from "@tauri-apps/plugin-store";
 
 type Theme = "light" | "dark" | "system";
 
@@ -32,16 +33,37 @@ function applyDark(isDark: boolean) {
 }
 
 export function ThemeProvider({ children }: { children: ReactNode }) {
+  // Use localStorage as initial sync value to avoid FOUC while store loads
   const stored = (localStorage.getItem("theme") ?? "system") as Theme;
   const [theme, setThemeState] = useState<Theme>(stored);
   const [isDark, setIsDark] = useState(() => resolveIsDark(stored));
 
+  // On mount, read from store and override the localStorage-based initial value
+  useEffect(() => {
+    const init = async () => {
+      try {
+        const store = await load("ui.json", { defaults: {}, autoSave: true });
+        const saved = await store.get<string>("theme");
+        if (saved) {
+          const t = saved as Theme;
+          setThemeState(t);
+          const dark = resolveIsDark(t);
+          setIsDark(dark);
+          applyDark(dark);
+        }
+      } catch {}
+    };
+    init();
+  }, []);
+
   const setTheme = (t: Theme) => {
-    localStorage.setItem("theme", t);
     setThemeState(t);
     const dark = resolveIsDark(t);
     setIsDark(dark);
     applyDark(dark);
+    load("ui.json", { defaults: {}, autoSave: true })
+      .then((store) => store.set("theme", t))
+      .catch(() => {});
   };
 
   // Sync system preference changes when theme === "system"

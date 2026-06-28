@@ -1,4 +1,5 @@
-import { createContext, useContext, useState, ReactNode, createElement } from "react";
+import { createContext, useContext, useState, useEffect, ReactNode, createElement } from "react";
+import { load } from "@tauri-apps/plugin-store";
 import { en, type Strings } from "./en";
 import { zh } from "./zh";
 
@@ -19,12 +20,29 @@ const LangContext = createContext<LangContextValue>({
 });
 
 export function LangProvider({ children }: { children: ReactNode }) {
+  // Use localStorage as initial sync value to avoid FOUC while store loads
   const stored = (localStorage.getItem("lang") ?? "zh") as Lang;
   const [lang, setLangState] = useState<Lang>(stored);
 
+  // On mount, read from store and override the localStorage-based initial value
+  useEffect(() => {
+    const init = async () => {
+      try {
+        const store = await load("ui.json", { defaults: {}, autoSave: true });
+        const saved = await store.get<string>("lang");
+        if (saved) {
+          setLangState(saved as Lang);
+        }
+      } catch {}
+    };
+    init();
+  }, []);
+
   const setLang = (l: Lang) => {
-    localStorage.setItem("lang", l);
     setLangState(l);
+    load("ui.json", { defaults: {}, autoSave: true })
+      .then((store) => store.set("lang", l))
+      .catch(() => {});
   };
 
   return createElement(
