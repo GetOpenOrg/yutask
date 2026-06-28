@@ -21,6 +21,7 @@ interface Props {
   onDelete: (task: Task) => void;
   loading: boolean;
   onTagClick?: (tag: string) => void;
+  onNewTask?: () => void;
 }
 
 const SORTABLE_COLUMNS = ["id", "title", "priority", "due_date", "created_at"];
@@ -88,7 +89,7 @@ function highlight(text: string, query: string | undefined): React.ReactNode {
 export function TaskTable({
   tasks, params, selectedIds, activeTaskId,
   onSortChange, onRowClick, onToggleSelect, onToggleAll,
-  onEdit, onDelete, loading, onTagClick,
+  onEdit, onDelete, loading, onTagClick, onNewTask,
 }: Props) {
   const { t } = useT();
   const allSelected = tasks.length > 0 && tasks.every((r) => selectedIds.has(r.id));
@@ -264,11 +265,52 @@ export function TaskTable({
             </tr>
           ) : tasks.length === 0 ? (
             <tr>
-              <td colSpan={columns.length + 1} className="py-16 text-center" style={{ color: "var(--text-tertiary)" }}>
-                <div className="flex flex-col items-center gap-2">
-                  <ClipboardText size={36} weight="thin" />
-                  <span className="text-sm">{t.noTasks}</span>
-                </div>
+              <td colSpan={columns.length + 1} style={{ padding: "48px 0", textAlign: "center" }}>
+                {(() => {
+                  const hasFilter = !!(
+                    params.search ||
+                    params.statuses?.length ||
+                    params.priorities?.length ||
+                    params.tags?.length ||
+                    params.show_archived
+                  );
+                  return hasFilter ? (
+                    <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: "8px", color: "var(--text-tertiary)" }}>
+                      <ClipboardText size={36} weight="thin" />
+                      <span style={{ fontSize: "13px" }}>{t.noTasks}</span>
+                    </div>
+                  ) : (
+                    <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: "12px" }}>
+                      <ClipboardText size={48} weight="thin" style={{ color: "var(--text-tertiary)", opacity: 0.6 }} />
+                      <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: "4px" }}>
+                        <span style={{ fontSize: "15px", fontWeight: 600, color: "var(--text-primary)" }}>
+                          还没有任务
+                        </span>
+                        <span style={{ fontSize: "12px", color: "var(--text-tertiary)" }}>
+                          创建你的第一个任务，开始管理工作
+                        </span>
+                      </div>
+                      {onNewTask && (
+                        <button
+                          onClick={onNewTask}
+                          style={{
+                            marginTop: "4px",
+                            padding: "7px 20px",
+                            fontSize: "13px",
+                            fontWeight: 500,
+                            color: "#fff",
+                            background: "var(--accent)",
+                            border: "none",
+                            borderRadius: "8px",
+                            cursor: "pointer",
+                          }}
+                        >
+                          新建任务
+                        </button>
+                      )}
+                    </div>
+                  );
+                })()}
               </td>
             </tr>
           ) : (

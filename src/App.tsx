@@ -450,6 +450,7 @@ export default function App() {
           onDelete={setDeletingTask}
           loading={loading}
           onTagClick={handleTagClick}
+          onNewTask={handleAdd}
         />
         <TaskDetailPanel
           task={activeTask}
