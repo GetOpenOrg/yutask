@@ -40,3 +40,6 @@ export const archiveTask = (id: number): Promise<void> =>
 
 export const unarchiveTask = (id: number): Promise<void> =>
   invoke("unarchive_task", { id });
+
+export const syncTray = (): Promise<void> =>
+  invoke("sync_tray");

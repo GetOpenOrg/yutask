@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback } from "react";
 import { listen } from "@tauri-apps/api/event";
+import { getCurrentWindow } from "@tauri-apps/api/window";
 import { Sun, Moon, Monitor } from "@phosphor-icons/react";
 import { useT } from "./i18n";
 import { useTheme } from "./contexts/ThemeContext";
@@ -73,6 +74,7 @@ export default function App() {
       setActiveTask((prev) =>
         prev ? (result.items.find((t) => t.id === prev.id) ?? null) : null
       );
+      api.syncTray().catch(() => {});
     } catch (err) {
       console.error(err);
     } finally {
@@ -88,6 +90,16 @@ export default function App() {
       setModalOpen(true);
     });
     return () => { unlisten.then(f => f()); };
+  }, []);
+
+  useEffect(() => {
+    const win = getCurrentWindow();
+    let cleanup: (() => void) | undefined;
+    win.onCloseRequested(async (event) => {
+      event.preventDefault();
+      await win.hide();
+    }).then(f => { cleanup = f; });
+    return () => { cleanup?.(); };
   }, []);
 
   const handleParamsChange = (p: ListParams) => {

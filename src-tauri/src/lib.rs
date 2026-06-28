@@ -4,7 +4,7 @@ mod models;
 mod notifications;
 mod tray;
 
-use commands::{archive_task, bulk_archive_tasks, bulk_delete_tasks, bulk_unarchive_tasks, bulk_update_status, create_task, delete_task, get_task_counts, list_tasks, unarchive_task, update_task};
+use commands::{archive_task, bulk_archive_tasks, bulk_delete_tasks, bulk_unarchive_tasks, bulk_update_status, create_task, delete_task, get_task_counts, list_tasks, sync_tray, unarchive_task, update_task};
 use tauri::Manager;
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
@@ -27,7 +27,7 @@ pub fn run() {
             let pool_ref = pool.clone();
             app.manage(pool);
             notifications::send_due_notifications(&app.handle(), &pool_ref);
-            tray::setup_tray(&app.handle()).ok();
+            tray::setup_tray(&app.handle(), &pool_ref).ok();
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
@@ -42,6 +42,7 @@ pub fn run() {
             bulk_unarchive_tasks,
             archive_task,
             unarchive_task,
+            sync_tray,
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");

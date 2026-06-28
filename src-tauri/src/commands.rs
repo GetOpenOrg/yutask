@@ -351,3 +351,11 @@ pub async fn unarchive_task(pool: State<'_, SqlitePool>, id: i64) -> Result<(), 
         .map_err(AppError::db)?;
     Ok(())
 }
+
+#[tauri::command]
+pub async fn sync_tray(
+    pool: State<'_, SqlitePool>,
+    app: tauri::AppHandle,
+) -> Result<(), AppError> {
+    crate::tray::refresh(&app, pool.inner()).await
+}
