@@ -43,3 +43,6 @@ export const unarchiveTask = (id: number): Promise<void> =>
 
 export const syncTray = (): Promise<void> =>
   invoke("sync_tray");
+
+export const sendDueNotifications = (daysAhead?: number): Promise<void> =>
+  invoke("send_due_notifications", { daysAhead: daysAhead ?? 1 });

@@ -2,6 +2,7 @@ import { useState, useEffect, useCallback } from "react";
 import { listen } from "@tauri-apps/api/event";
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import { Sun, Moon, Monitor } from "@phosphor-icons/react";
+import { load } from "@tauri-apps/plugin-store";
 import { useT } from "./i18n";
 import { useTheme } from "./contexts/ThemeContext";
 import { useToast } from "./components/Toast";
@@ -11,6 +12,7 @@ import { TaskDetailPanel } from "./components/TaskDetailPanel";
 import { TaskFormModal } from "./components/TaskFormModal";
 import { ConfirmDialog } from "./components/ConfirmDialog";
 import { Pagination } from "./components/Pagination";
+import { SettingsPanel } from "./components/SettingsPanel";
 import * as api from "./api";
 import type { Task, TaskCounts, TaskPayload, ListParams, TaskPage } from "./types";
 
@@ -52,6 +54,8 @@ export default function App() {
   const [bulkDeleteOpen, setBulkDeleteOpen] = useState(false);
   const [pendingDeleteIds, setPendingDeleteIds] = useState<Set<number>>(new Set());
   const [showArchived, setShowArchived] = useState(false);
+  const [settingsOpen, setSettingsOpen] = useState(false);
+  const [closeToTray, setCloseToTray] = useState(true);
 
   const fetchTasks = useCallback(async () => {
     setLoading(true);
@@ -85,6 +89,20 @@ export default function App() {
   useEffect(() => { fetchTasks(); }, [fetchTasks]);
 
   useEffect(() => {
+    const initSettings = async () => {
+      const store = await load("settings.json", { defaults: {}, autoSave: true });
+      const closeTray = (await store.get<boolean>("close_to_tray")) ?? true;
+      const notifyEnabled = (await store.get<boolean>("notifications_enabled")) ?? true;
+      const daysAhead = (await store.get<number>("notifications_days_ahead")) ?? 1;
+      setCloseToTray(closeTray);
+      if (notifyEnabled) {
+        api.sendDueNotifications(daysAhead).catch(() => {});
+      }
+    };
+    initSettings().catch(() => {});
+  }, []);
+
+  useEffect(() => {
     const unlisten = listen("tray-new-task", () => {
       setEditingTask(null);
       setModalOpen(true);
@@ -93,14 +111,20 @@ export default function App() {
   }, []);
 
   useEffect(() => {
+    const unlisten = listen("menu-open-settings", () => setSettingsOpen(true));
+    return () => { unlisten.then((f) => f()); };
+  }, []);
+
+  useEffect(() => {
+    if (!closeToTray) return;
     const win = getCurrentWindow();
     let cleanup: (() => void) | undefined;
     win.onCloseRequested(async (event) => {
       event.preventDefault();
       await win.hide();
-    }).then(f => { cleanup = f; });
+    }).then((f) => { cleanup = f; });
     return () => { cleanup?.(); };
-  }, []);
+  }, [closeToTray]);
 
   const handleParamsChange = (p: ListParams) => {
     setParams(p);
@@ -182,6 +206,11 @@ export default function App() {
       if (e.key === "/") {
         e.preventDefault();
         document.querySelector<HTMLInputElement>("input[type='search']")?.focus();
+        return;
+      }
+      if ((e.key === "," || e.key === "，") && (e.metaKey || e.ctrlKey)) {
+        e.preventDefault();
+        setSettingsOpen(true);
         return;
       }
     };
@@ -430,6 +459,11 @@ export default function App() {
           onTagClick={handleTagClick}
           onArchive={handleArchive}
           onUnarchive={handleUnarchive}
+        />
+        <SettingsPanel
+          open={settingsOpen}
+          onClose={() => setSettingsOpen(false)}
+          onCloseToTrayChange={setCloseToTray}
         />
       </div>
 

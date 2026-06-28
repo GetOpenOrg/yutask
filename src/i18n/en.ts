@@ -55,6 +55,23 @@ export const en = {
   overdue: "Overdue",
   dueToday: "Due today",
   totalCount: (n: number) => `${n} items`,
+  settings: "Settings",
+  settingsAppearance: "Appearance",
+  settingsTheme: "Theme",
+  settingsThemeLight: "Light",
+  settingsThemeDark: "Dark",
+  settingsThemeSystem: "System",
+  settingsLanguage: "Language",
+  settingsNotifications: "Notifications",
+  settingsNotifyEnabled: "Due date notifications",
+  settingsNotifyDays: "Days ahead to notify",
+  settingsNotifyDaysToday: "Same day",
+  settingsNotifyDays1: "1 day ahead",
+  settingsNotifyDays2: "2 days ahead",
+  settingsNotifyDays3: "3 days ahead",
+  settingsStartup: "Startup & Quit",
+  settingsAutostart: "Launch at login",
+  settingsCloseToTray: "Minimize to tray on close",
 } as const;
 
 type MapToString<T> = {
