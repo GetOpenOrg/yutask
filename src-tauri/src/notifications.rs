@@ -3,9 +3,9 @@ use sqlx::SqlitePool;
 use tauri::AppHandle;
 use tauri_plugin_notification::NotificationExt;
 
-pub fn send_due_notifications(app: &AppHandle, pool: &SqlitePool) {
+pub fn send_due_notifications(app: &AppHandle, pool: &SqlitePool, days_ahead: u32) {
     let today = Local::now().format("%Y-%m-%d").to_string();
-    let tomorrow = (Local::now() + chrono::Duration::days(1))
+    let end_date = (Local::now() + chrono::Duration::days(days_ahead as i64))
         .format("%Y-%m-%d")
         .to_string();
 
@@ -19,7 +19,7 @@ pub fn send_due_notifications(app: &AppHandle, pool: &SqlitePool) {
              LIMIT 10",
         )
         .bind(&today)
-        .bind(&tomorrow)
+        .bind(&end_date)
         .fetch_all(pool)
         .await
         .unwrap_or_default()
@@ -29,7 +29,11 @@ pub fn send_due_notifications(app: &AppHandle, pool: &SqlitePool) {
         let body = if due_date == today {
             "今天到期".to_string()
         } else {
-            "明天到期".to_string()
+            let today_date = Local::now().date_naive();
+            let due = chrono::NaiveDate::parse_from_str(&due_date, "%Y-%m-%d")
+                .unwrap_or(today_date);
+            let diff = (due - today_date).num_days();
+            format!("还有 {} 天到期", diff)
         };
         app.notification()
             .builder()

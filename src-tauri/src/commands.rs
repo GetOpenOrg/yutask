@@ -359,3 +359,13 @@ pub async fn sync_tray(
 ) -> Result<(), AppError> {
     crate::tray::refresh(&app, pool.inner()).await
 }
+
+#[tauri::command]
+pub async fn send_due_notifications(
+    pool: State<'_, SqlitePool>,
+    app: tauri::AppHandle,
+    days_ahead: Option<u32>,
+) -> Result<(), AppError> {
+    crate::notifications::send_due_notifications(&app, pool.inner(), days_ahead.unwrap_or(1));
+    Ok(())
+}

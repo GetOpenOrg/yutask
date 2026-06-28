@@ -1,10 +1,11 @@
 mod commands;
 mod db;
+mod menu;
 mod models;
 mod notifications;
 mod tray;
 
-use commands::{archive_task, bulk_archive_tasks, bulk_delete_tasks, bulk_unarchive_tasks, bulk_update_status, create_task, delete_task, get_task_counts, list_tasks, sync_tray, unarchive_task, update_task};
+use commands::{archive_task, bulk_archive_tasks, bulk_delete_tasks, bulk_unarchive_tasks, bulk_update_status, create_task, delete_task, get_task_counts, list_tasks, send_due_notifications, sync_tray, unarchive_task, update_task};
 use tauri::Manager;
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
@@ -13,6 +14,11 @@ pub fn run() {
         .plugin(tauri_plugin_opener::init())
         .plugin(tauri_plugin_window_state::Builder::new().build())
         .plugin(tauri_plugin_notification::init())
+        .plugin(tauri_plugin_autostart::init(
+            tauri_plugin_autostart::MacosLauncher::LaunchAgent,
+            None,
+        ))
+        .plugin(tauri_plugin_store::Builder::default().build())
         .setup(|app| {
             let app_dir = app
                 .path()
@@ -26,7 +32,7 @@ pub fn run() {
 
             let pool_ref = pool.clone();
             app.manage(pool);
-            notifications::send_due_notifications(&app.handle(), &pool_ref);
+            menu::setup_menu(&app.handle()).ok();
             tray::setup_tray(&app.handle(), &pool_ref).ok();
             Ok(())
         })
@@ -43,6 +49,7 @@ pub fn run() {
             archive_task,
             unarchive_task,
             sync_tray,
+            send_due_notifications,
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");
