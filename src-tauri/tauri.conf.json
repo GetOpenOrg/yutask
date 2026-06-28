@@ -1,8 +1,8 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "tauri-sqlite-table",
+  "productName": "YuTask",
   "version": "0.1.0",
-  "identifier": "com.yuwei.tauri-sqlite-table",
+  "identifier": "com.yuwei.yutask",
   "build": {
     "beforeDevCommand": "pnpm dev",
     "devUrl": "http://localhost:1420",
@@ -12,7 +12,7 @@
   "app": {
     "windows": [
       {
-        "title": "Task Manager",
+        "title": "YuTask",
         "width": 1200,
         "height": 750,
         "minWidth": 900,

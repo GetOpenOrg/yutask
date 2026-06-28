@@ -2,5 +2,5 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 fn main() {
-    tauri_sqlite_table_lib::run()
+    yutask_lib::run()
 }
