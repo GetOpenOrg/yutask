@@ -221,36 +221,46 @@
 
 ## 近期优先级（建议顺序）
 
-### 阶段一：上线前必做
+### 阶段一：基础设施（发布前提）
 
-| 顺序 | 任务 | 原因 |
+| 顺序 | 任务 | 说明 |
 |------|------|------|
-| 1 | Bundle ID → `io.github.maxwellyu1024.yutask` | 一旦有用户数据就难改，趁早 |
-| 2 | MIT LICENSE + README | 开源仓库的基础门面 |
-| 3 | GitHub Actions 三端打包 | 验证跨平台可编译，是发布的前提 |
-| 4 | macOS 代码签名 + 公证 | Homebrew Cask 要求；无签名用户会被系统拦截 |
-| 5 | tauri-plugin-updater 自动更新 | 发布后不能没有更新机制 |
+| 1 | Bundle ID → `io.github.maxwellyu1024.yutask` | 有用户数据后难改，必须先于任何发布 |
+| 2 | MIT LICENSE + README | 开源仓库门面，上 GitHub 前必备 |
+| 3 | GitHub Actions 三端自动打包 | 所有分发渠道的产物来源，是一切的前提 |
+| 4 | tauri-plugin-updater 自动更新 | 一旦发布就需要更新通道 |
 
-### 阶段二：发布后短期
+### 阶段二：无门槛 / 低门槛渠道（无需审核、无需付费账号）
 
-| 顺序 | 任务 | 原因 |
+| 顺序 | 渠道 | 前提 | 说明 |
+|------|------|------|------|
+| 5 | **GitHub Releases** 正式发布 v1.0.0 | 阶段一完成 | 主渠道，其余渠道都依赖它的产物 |
+| 6 | **Winget**（Windows）| `.exe`/`.msi` 上传到 Releases | 只需向 `winget-pkgs` 提交一个 YAML manifest PR，无需账号，无需签名 |
+| 7 | **AUR**（Linux Arch）| `.AppImage` 上传到 Releases | 写 PKGBUILD 打包 AppImage 为 `yutask-bin`，发布到 AUR，无需审核，无需签名 |
+
+### 阶段三：中等门槛渠道（需签名或审核，但无沙盒限制）
+
+| 顺序 | 渠道 | 前提 | 说明 |
+|------|------|------|------|
+| 8 | macOS 代码签名 + 公证 | Apple 开发者账号（$99/年）| Homebrew Cask 强制要求；签名后用户无安全拦截 |
+| 9 | **Homebrew Cask**（macOS）| macOS 签名完成 | 向 `homebrew-cask` 提 PR，`brew install --cask yutask` |
+| 10 | **Microsoft Store**（Windows）| MSIX 打包（Tauri 原生支持）| 开发者账号 $19 一次性，Tauri 可直接生成 MSIX，无沙盒限制，Store 审核 1-3 天 |
+| 11 | Windows 代码签名 | 代码签名证书（约 $200-400/年）| 消除 SmartScreen 警告；Microsoft Store 内分发可不需要 |
+
+### 阶段四：功能完善（配合后续渠道上架）
+
+| 顺序 | 任务 | 说明 |
 |------|------|------|
-| 6 | GitHub Releases 正式发布 v1.0.0 | 所有分发渠道的起点 |
-| 7 | Homebrew Cask 提交 | macOS 用户最自然的安装方式 |
-| 8 | Winget 提交 | Windows 用户包管理器，难度不高 |
-| 9 | AUR 发布（yutask-bin） | Linux Arch 用户，AppImage 直接打包 |
-| 10 | localStorage → tauri-plugin-store 迁移 | 统一存储，跨平台数据一致 |
-| 11 | SQLite 路径自定义 | 云同步场景，Flathub 上架前必须完成 |
+| 12 | localStorage → tauri-plugin-store 全量迁移 | 统一存储，跨平台数据一致 |
+| 13 | SQLite 路径自定义 | 云同步场景；Flathub 沙盒路径限制需先解决此项 |
+| 14 | 新建/编辑弹窗合并到抽屉 | UX 升级，提升产品完整度 |
 
-### 阶段三：中长期
+### 阶段五：高门槛渠道（有沙盒限制，需额外适配）
 
-| 顺序 | 任务 | 原因 |
-|------|------|------|
-| 12 | 新建/编辑弹窗合并到抽屉 | 体验升级 |
-| 13 | Windows 代码签名 | 消除 SmartScreen 警告，提升用户信任 |
-| 14 | Flathub 上架 | Linux 覆盖面最广；需先完成沙盒适配 |
-| 15 | Microsoft Store 上架 | 需 MSIX 打包；触达更多 Windows 用户 |
-| 16 | Mac App Store 上架 | 改造量最大（沙盒限制）；但覆盖面最广 |
+| 顺序 | 渠道 | 前提 | 说明 |
+|------|------|------|------|
+| 15 | **Flathub**（Linux 全发行版）| SQLite 路径自定义完成 + Flatpak 沙盒配置 | 需为 DB 路径、通知、自启动分别申请 Flatpak 权限；Flathub 审核约 1-2 周；覆盖 Ubuntu/Fedora/Debian 等主流 Linux |
+| 16 | **Mac App Store**（macOS）| 沙盒改造完成 | 改造量最大：App Sandbox + Security-Scoped Bookmarks（自定义路径）+ SMAppService（自启动）+ Entitlements；Apple 审核 1-3 天；覆盖面最广 |
 
 ---
 
