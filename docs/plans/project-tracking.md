@@ -102,8 +102,8 @@
 
 | 状态 | 任务 | 优先级 | 说明 |
 |------|------|--------|------|
-| 📋 | Rust 枚举约束 status/priority | 中 | 替换 `String` 字段为 serde enum，编译期类型安全 |
-| 📋 | 结构化 AppError 替代 String | 中 | `AppError { code, message }` enum，前端按 code 区分处理 |
+| ✅ | Rust 枚举约束 status/priority | 中 | `Status`/`Priority` enum + serde，非法值反序列化时直接拒绝，编译期安全 |
+| ✅ | 结构化 AppError 替代 String | 中 | `AppError { code, message }`，前端 `getErrorMessage()` 提取 message 显示 |
 | 💡 | sqlx 正式迁移版本管理 | 低 | 切换为 `sqlx::migrate!()` + `migrations/` 目录方案（当前 schema 已稳定，暂缓） |
 | 📋 | 单元测试：Rust 命令 | 中 | 用 sqlx test + in-memory SQLite 覆盖 CRUD 命令 |
 
@@ -130,11 +130,11 @@
 | ✅ | 显示已归档数量 | 低 | 工具栏「显示已归档」按钮旁显示归档总数 |
 | ✅ | 工具栏两行布局 | 中 | 第一行筛选区常驻；第二行多选时滑入，200ms 过渡动画，筛选与操作明确分离 |
 | 📋 | 行内编辑 | 中 | 双击 title 列直接编辑，不弹弹窗 |
-| 📋 | 截止日期排序二级键 | 低 | due_date ASC + created_at DESC，逾期任务自然置顶 |
-| 📋 | 系统托盘快速新建 | 低 | 后台运行时点托盘图标弹出快速新建窗口 |
+| ✅ | 截止日期排序二级键 | 低 | `due_date ASC NULLS LAST, created_at DESC`，无截止日期任务沉底 |
+| ✅ | 系统托盘快速新建 | 低 | 托盘左键/菜单「新建任务」展示窗口并打开新建弹窗，`tray-new-task` 事件通信 |
 | 💡 | 子任务 | 低 | 任务下挂子任务列表，显示完成进度（如 2/5）|
 | 💡 | 数据导出 CSV | 低 | 将当前筛选结果导出为 UTF-8 CSV |
-| 💡 | 截止日期系统通知 | 低 | 到期前 1 天推送系统通知（tauri-plugin-notification）|
+| ✅ | 截止日期系统通知 | 低 | 启动时扫描今天/明天到期任务，用 tauri-plugin-notification 发系统通知 |
 | 💡 | 多窗口支持 | 低 | 多窗口/多任务并行查看 |
 
 ---
