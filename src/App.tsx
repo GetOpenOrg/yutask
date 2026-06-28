@@ -192,7 +192,7 @@ export default function App() {
       fetchTasks();
     } catch (err) {
       console.error("Failed to save task:", err);
-      showToast(String(err), "error");
+      showToast(api.getErrorMessage(err), "error");
     }
   };
 
@@ -213,7 +213,7 @@ export default function App() {
         await api.deleteTask(task.id);
         fetchTasks();
       } catch (err) {
-        showToast(String(err), "error");
+        showToast(api.getErrorMessage(err), "error");
       }
     }, 10000);
 
@@ -243,7 +243,7 @@ export default function App() {
       fetchTasks();
     } catch (err) {
       console.error("Failed to bulk delete:", err);
-      showToast(String(err), "error");
+      showToast(api.getErrorMessage(err), "error");
     }
   };
 
@@ -254,7 +254,7 @@ export default function App() {
       showToast(`「${task.title}」已归档`, "success");
       fetchTasks();
     } catch (err) {
-      showToast(String(err), "error");
+      showToast(api.getErrorMessage(err), "error");
     }
   };
 
@@ -264,7 +264,7 @@ export default function App() {
       showToast(`「${task.title}」已取消归档`, "success");
       fetchTasks();
     } catch (err) {
-      showToast(String(err), "error");
+      showToast(api.getErrorMessage(err), "error");
     }
   };
 
@@ -284,7 +284,7 @@ export default function App() {
       setSelectedIds(new Set());
       fetchTasks();
     } catch (err) {
-      showToast(String(err), "error");
+      showToast(api.getErrorMessage(err), "error");
     }
   };
 
@@ -296,7 +296,7 @@ export default function App() {
       setSelectedIds(new Set());
       fetchTasks();
     } catch (err) {
-      showToast(String(err), "error");
+      showToast(api.getErrorMessage(err), "error");
     }
   };
 
@@ -308,7 +308,7 @@ export default function App() {
       setSelectedIds(new Set());
       fetchTasks();
     } catch (err) {
-      showToast(String(err), "error");
+      showToast(api.getErrorMessage(err), "error");
     }
   };
 

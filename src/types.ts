@@ -43,3 +43,8 @@ export interface TaskCounts {
   priority: Record<string, number>;
   archived_total: number;
 }
+
+export interface AppError {
+  code: string;
+  message: string;
+}

@@ -1,6 +1,13 @@
 import { invoke } from "@tauri-apps/api/core";
 import type { Task, TaskCounts, TaskPayload, ListParams, TaskPage } from "./types";
 
+export function getErrorMessage(err: unknown): string {
+  if (err !== null && typeof err === "object" && "message" in err) {
+    return (err as { message: string }).message;
+  }
+  return String(err);
+}
+
 export const listTasks = (params: ListParams): Promise<TaskPage> =>
   invoke("list_tasks", { params });
 

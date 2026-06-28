@@ -1,4 +1,4 @@
-use crate::models::{CountRow, ListParams, Status, Task, TaskCounts, TaskPage, TaskPayload, TaskRow};
+use crate::models::{AppError, CountRow, ListParams, Status, Task, TaskCounts, TaskPage, TaskPayload, TaskRow};
 use chrono::Utc;
 use sqlx::SqlitePool;
 use tauri::State;
@@ -15,7 +15,7 @@ fn escape_like(s: &str) -> String {
 pub async fn list_tasks(
     pool: State<'_, SqlitePool>,
     params: ListParams,
-) -> Result<TaskPage, String> {
+) -> Result<TaskPage, AppError> {
     let page = params.page.unwrap_or(1).max(1);
     let page_size = params.page_size.unwrap_or(20).clamp(1, 200);
     let offset = (page - 1) * page_size;
@@ -99,7 +99,7 @@ pub async fn list_tasks(
     let total: i64 = count_q
         .fetch_one(pool.inner())
         .await
-        .map_err(|e| e.to_string())?;
+        .map_err(AppError::db)?;
 
     // Fetch page
     let data_sql = format!(
@@ -115,7 +115,7 @@ pub async fn list_tasks(
     let rows = data_q
         .fetch_all(pool.inner())
         .await
-        .map_err(|e| e.to_string())?;
+        .map_err(AppError::db)?;
 
     Ok(TaskPage {
         items: rows.into_iter().map(Task::from).collect(),
@@ -129,7 +129,7 @@ pub async fn list_tasks(
 pub async fn get_task_counts(
     pool: State<'_, SqlitePool>,
     search: Option<String>,
-) -> Result<TaskCounts, String> {
+) -> Result<TaskCounts, AppError> {
     // Build optional search WHERE clause — same pattern as list_tasks
     let (where_clause, binds): (String, Vec<String>) = match &search {
         Some(s) if !s.is_empty() => {
@@ -158,7 +158,7 @@ pub async fn get_task_counts(
     let status_rows = status_q
         .fetch_all(pool.inner())
         .await
-        .map_err(|e| e.to_string())?;
+        .map_err(AppError::db)?;
 
     // Priority counts
     let prio_sql = count_by("priority");
@@ -169,12 +169,12 @@ pub async fn get_task_counts(
     let prio_rows = prio_q
         .fetch_all(pool.inner())
         .await
-        .map_err(|e| e.to_string())?;
+        .map_err(AppError::db)?;
 
     let archived_total: i64 = sqlx::query_scalar("SELECT COUNT(*) FROM tasks WHERE archived = 1")
         .fetch_one(pool.inner())
         .await
-        .map_err(|e| e.to_string())?;
+        .map_err(AppError::db)?;
 
     Ok(TaskCounts {
         status: status_rows.into_iter().map(|r| (r.key, r.cnt)).collect(),
@@ -187,7 +187,7 @@ pub async fn get_task_counts(
 pub async fn create_task(
     pool: State<'_, SqlitePool>,
     payload: TaskPayload,
-) -> Result<Task, String> {
+) -> Result<Task, AppError> {
     let tags = serde_json::to_string(&payload.tags).unwrap_or_else(|_| "[]".to_string());
     let created_at = Utc::now().to_rfc3339();
 
@@ -204,14 +204,14 @@ pub async fn create_task(
     .bind(&created_at)
     .execute(pool.inner())
     .await
-    .map_err(|e| e.to_string())?
+    .map_err(AppError::db)?
     .last_insert_rowid();
 
     let row = sqlx::query_as::<_, TaskRow>("SELECT * FROM tasks WHERE id = ?")
         .bind(id)
         .fetch_one(pool.inner())
         .await
-        .map_err(|e| e.to_string())?;
+        .map_err(AppError::db)?;
 
     Ok(Task::from(row))
 }
@@ -221,7 +221,7 @@ pub async fn update_task(
     pool: State<'_, SqlitePool>,
     id: i64,
     payload: TaskPayload,
-) -> Result<Task, String> {
+) -> Result<Task, AppError> {
     let tags = serde_json::to_string(&payload.tags).unwrap_or_else(|_| "[]".to_string());
 
     sqlx::query(
@@ -238,24 +238,24 @@ pub async fn update_task(
     .bind(id)
     .execute(pool.inner())
     .await
-    .map_err(|e| e.to_string())?;
+    .map_err(AppError::db)?;
 
     let row = sqlx::query_as::<_, TaskRow>("SELECT * FROM tasks WHERE id = ?")
         .bind(id)
         .fetch_one(pool.inner())
         .await
-        .map_err(|e| e.to_string())?;
+        .map_err(AppError::db)?;
 
     Ok(Task::from(row))
 }
 
 #[tauri::command]
-pub async fn delete_task(pool: State<'_, SqlitePool>, id: i64) -> Result<(), String> {
+pub async fn delete_task(pool: State<'_, SqlitePool>, id: i64) -> Result<(), AppError> {
     sqlx::query("DELETE FROM tasks WHERE id=?")
         .bind(id)
         .execute(pool.inner())
         .await
-        .map_err(|e| e.to_string())?;
+        .map_err(AppError::db)?;
     Ok(())
 }
 
@@ -263,7 +263,7 @@ pub async fn delete_task(pool: State<'_, SqlitePool>, id: i64) -> Result<(), Str
 pub async fn bulk_delete_tasks(
     pool: State<'_, SqlitePool>,
     ids: Vec<i64>,
-) -> Result<(), String> {
+) -> Result<(), AppError> {
     if ids.is_empty() {
         return Ok(());
     }
@@ -273,7 +273,7 @@ pub async fn bulk_delete_tasks(
     for id in &ids {
         q = q.bind(id);
     }
-    q.execute(pool.inner()).await.map_err(|e| e.to_string())?;
+    q.execute(pool.inner()).await.map_err(AppError::db)?;
     Ok(())
 }
 
@@ -282,7 +282,7 @@ pub async fn bulk_update_status(
     pool: State<'_, SqlitePool>,
     ids: Vec<i64>,
     status: Status,
-) -> Result<(), String> {
+) -> Result<(), AppError> {
     if ids.is_empty() {
         return Ok(());
     }
@@ -292,7 +292,7 @@ pub async fn bulk_update_status(
     for id in &ids {
         q = q.bind(id);
     }
-    q.execute(pool.inner()).await.map_err(|e| e.to_string())?;
+    q.execute(pool.inner()).await.map_err(AppError::db)?;
     Ok(())
 }
 
@@ -300,7 +300,7 @@ pub async fn bulk_update_status(
 pub async fn bulk_archive_tasks(
     pool: State<'_, SqlitePool>,
     ids: Vec<i64>,
-) -> Result<(), String> {
+) -> Result<(), AppError> {
     if ids.is_empty() {
         return Ok(());
     }
@@ -310,7 +310,7 @@ pub async fn bulk_archive_tasks(
     for id in &ids {
         q = q.bind(id);
     }
-    q.execute(pool.inner()).await.map_err(|e| e.to_string())?;
+    q.execute(pool.inner()).await.map_err(AppError::db)?;
     Ok(())
 }
 
@@ -318,7 +318,7 @@ pub async fn bulk_archive_tasks(
 pub async fn bulk_unarchive_tasks(
     pool: State<'_, SqlitePool>,
     ids: Vec<i64>,
-) -> Result<(), String> {
+) -> Result<(), AppError> {
     if ids.is_empty() {
         return Ok(());
     }
@@ -328,26 +328,26 @@ pub async fn bulk_unarchive_tasks(
     for id in &ids {
         q = q.bind(id);
     }
-    q.execute(pool.inner()).await.map_err(|e| e.to_string())?;
+    q.execute(pool.inner()).await.map_err(AppError::db)?;
     Ok(())
 }
 
 #[tauri::command]
-pub async fn archive_task(pool: State<'_, SqlitePool>, id: i64) -> Result<(), String> {
+pub async fn archive_task(pool: State<'_, SqlitePool>, id: i64) -> Result<(), AppError> {
     sqlx::query("UPDATE tasks SET archived = 1 WHERE id = ?")
         .bind(id)
         .execute(pool.inner())
         .await
-        .map_err(|e| e.to_string())?;
+        .map_err(AppError::db)?;
     Ok(())
 }
 
 #[tauri::command]
-pub async fn unarchive_task(pool: State<'_, SqlitePool>, id: i64) -> Result<(), String> {
+pub async fn unarchive_task(pool: State<'_, SqlitePool>, id: i64) -> Result<(), AppError> {
     sqlx::query("UPDATE tasks SET archived = 0 WHERE id = ?")
         .bind(id)
         .execute(pool.inner())
         .await
-        .map_err(|e| e.to_string())?;
+        .map_err(AppError::db)?;
     Ok(())
 }

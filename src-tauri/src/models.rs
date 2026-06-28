@@ -49,6 +49,24 @@ impl std::fmt::Display for Priority {
     }
 }
 
+#[derive(Debug, Serialize)]
+pub struct AppError {
+    pub code: &'static str,
+    pub message: String,
+}
+
+impl AppError {
+    pub fn db(e: impl std::fmt::Display) -> Self {
+        AppError { code: "DB_ERROR", message: e.to_string() }
+    }
+}
+
+impl std::fmt::Display for AppError {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        write!(f, "[{}] {}", self.code, self.message)
+    }
+}
+
 /// Raw SQLite row — never leaves the backend
 #[derive(Debug, sqlx::FromRow)]
 pub struct TaskRow {
