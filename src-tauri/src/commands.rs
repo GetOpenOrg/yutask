@@ -1,4 +1,4 @@
-use crate::models::{CountRow, ListParams, Task, TaskCounts, TaskPage, TaskPayload, TaskRow};
+use crate::models::{CountRow, ListParams, Status, Task, TaskCounts, TaskPage, TaskPayload, TaskRow};
 use chrono::Utc;
 use sqlx::SqlitePool;
 use tauri::State;
@@ -197,8 +197,8 @@ pub async fn create_task(
     )
     .bind(&payload.title)
     .bind(&payload.description)
-    .bind(&payload.status)
-    .bind(&payload.priority)
+    .bind(payload.status.as_str())
+    .bind(payload.priority.as_str())
     .bind(&payload.due_date)
     .bind(&tags)
     .bind(&created_at)
@@ -231,8 +231,8 @@ pub async fn update_task(
     )
     .bind(&payload.title)
     .bind(&payload.description)
-    .bind(&payload.status)
-    .bind(&payload.priority)
+    .bind(payload.status.as_str())
+    .bind(payload.priority.as_str())
     .bind(&payload.due_date)
     .bind(&tags)
     .bind(id)
@@ -281,18 +281,14 @@ pub async fn bulk_delete_tasks(
 pub async fn bulk_update_status(
     pool: State<'_, SqlitePool>,
     ids: Vec<i64>,
-    status: String,
+    status: Status,
 ) -> Result<(), String> {
     if ids.is_empty() {
         return Ok(());
     }
-    let allowed = ["todo", "in_progress", "done"];
-    if !allowed.contains(&status.as_str()) {
-        return Err(format!("invalid status: {}", status));
-    }
     let placeholders = ids.iter().map(|_| "?").collect::<Vec<_>>().join(", ");
     let sql = format!("UPDATE tasks SET status = ? WHERE id IN ({})", placeholders);
-    let mut q = sqlx::query(&sql).bind(&status);
+    let mut q = sqlx::query(&sql).bind(status.as_str());
     for id in &ids {
         q = q.bind(id);
     }

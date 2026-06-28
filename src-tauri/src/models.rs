@@ -1,6 +1,54 @@
 use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
 
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
+#[serde(rename_all = "snake_case")]
+pub enum Status {
+    Todo,
+    InProgress,
+    Done,
+}
+
+impl Status {
+    pub fn as_str(&self) -> &'static str {
+        match self {
+            Status::Todo => "todo",
+            Status::InProgress => "in_progress",
+            Status::Done => "done",
+        }
+    }
+}
+
+impl std::fmt::Display for Status {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        write!(f, "{}", self.as_str())
+    }
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
+#[serde(rename_all = "lowercase")]
+pub enum Priority {
+    Low,
+    Medium,
+    High,
+}
+
+impl Priority {
+    pub fn as_str(&self) -> &'static str {
+        match self {
+            Priority::Low => "low",
+            Priority::Medium => "medium",
+            Priority::High => "high",
+        }
+    }
+}
+
+impl std::fmt::Display for Priority {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        write!(f, "{}", self.as_str())
+    }
+}
+
 /// Raw SQLite row — never leaves the backend
 #[derive(Debug, sqlx::FromRow)]
 pub struct TaskRow {
@@ -21,8 +69,8 @@ pub struct Task {
     pub id: i64,
     pub title: String,
     pub description: String,
-    pub status: String,
-    pub priority: String,
+    pub status: Status,
+    pub priority: Priority,
     pub due_date: Option<String>,
     pub tags: Vec<String>,
     pub created_at: String,
@@ -35,8 +83,10 @@ impl From<TaskRow> for Task {
             id: row.id,
             title: row.title,
             description: row.description,
-            status: row.status,
-            priority: row.priority,
+            status: serde_json::from_value(serde_json::Value::String(row.status))
+                .unwrap_or(Status::Todo),
+            priority: serde_json::from_value(serde_json::Value::String(row.priority))
+                .unwrap_or(Priority::Medium),
             due_date: row.due_date,
             tags: serde_json::from_str::<Vec<String>>(&row.tags).unwrap_or_else(|_| {
                 // Fallback for any unconverted legacy rows
@@ -53,8 +103,8 @@ impl From<TaskRow> for Task {
 pub struct TaskPayload {
     pub title: String,
     pub description: String,
-    pub status: String,   // "todo" | "in_progress" | "done"
-    pub priority: String, // "low" | "medium" | "high"
+    pub status: Status,
+    pub priority: Priority,
     pub due_date: Option<String>,
     pub tags: Vec<String>,
 }
