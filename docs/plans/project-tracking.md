@@ -184,38 +184,43 @@
 
 ---
 
-### 10.2 分发渠道
+### 10.2 分发渠道（按限制从少到多排序）
 
-| 状态 | 渠道 | 平台 | 难度 | 前提条件 | 说明 |
-|------|------|------|------|---------|------|
-| 📋 | **GitHub Releases** | 全平台 | 低 | GitHub Actions 配置好 | 主渠道；所有渠道的产物来源；`latest.json` 驱动自动更新 |
-| 📋 | **Homebrew Cask** | macOS | 中 | macOS 签名 + 公证完成 | 向 `homebrew/homebrew-cask` 提交 PR；用户 `brew install --cask yutask` 安装；版本升级提 PR 或用 bot 自动化 |
-| 📋 | **Winget** | Windows | 中 | Windows 安装包发布到 Releases | 向 `microsoft/winget-pkgs` 提交 manifest YAML；`winget install YuTask` 安装；每个版本提一次 PR |
-| 📋 | **AUR** | Linux (Arch) | 中 | `.AppImage` 或源码可构建 | 在 AUR 发布 `yutask-bin` 包（直接用 AppImage），写 PKGBUILD；用户 `yay -S yutask-bin` 安装 |
-| 📋 | **Flathub** | Linux (全发行版) | 高 | Flatpak 沙盒配置 + Flathub 审核 | 申请 `io.github.maxwellyu1024.YuTask` 应用 ID；配置 `io.github.maxwellyu1024.YuTask.yml` manifest；沙盒内需为 SQLite 路径、通知、自启动等申请 Flatpak 权限；审核周期约 1-2 周 |
-| 📋 | **Mac App Store** | macOS | 高 | Apple 开发者账号（$99/年）+ 沙盒改造 | 需启用 App Sandbox；SQLite 路径限制在容器目录；通知/自启动需额外 entitlement；审核周期 1-3 天；上架后可触达更多 macOS 用户 |
-| 📋 | **Microsoft Store** | Windows | 高 | MSIX 打包 + 微软开发者账号（$19 一次性） | Tauri 支持生成 MSIX（`targets: ["msi","nsis","msix"]`）；需在 `tauri.conf.json` 配置 `publisherDisplayName`；Store 审核周期 1-3 天 |
+| 顺序 | 状态 | 渠道 | 平台 | 限制 | 前提条件 | 说明 |
+|------|------|------|------|------|---------|------|
+| 1 | 📋 | **GitHub Releases** | 全平台 | 无 | GitHub Actions 配置好 | 主渠道，所有其他渠道的产物来源；`latest.json` 驱动自动更新 |
+| 2 | 📋 | **Winget** | Windows | 无签名、无审核、无费用 | `.exe`/`.msi` 上传到 Releases | 向 `winget-pkgs` 提交一个 YAML manifest PR，PR 合并即生效；`winget install YuTask` |
+| 3 | 📋 | **AUR** | Linux (Arch) | 无签名、无审核、无费用 | `.AppImage` 上传到 Releases | 写 PKGBUILD 直接打包 AppImage 为 `yutask-bin`，发布到 AUR；`yay -S yutask-bin` |
+| 4 | 📋 | **Microsoft Store** | Windows | $19 一次性账号 + Store 审核（1-3 天）、无沙盒限制 | MSIX 打包（Tauri 原生支持） | `tauri.conf.json` 加 `"msix"` target 即可构建；配置 `publisherDisplayName`；无需代码签名证书 |
+| 5 | 📋 | **Homebrew Cask** | macOS | macOS 签名 + 公证（$99/年 Apple 开发者账号）+ PR 审核 | macOS 代码签名完成 | 向 `homebrew/homebrew-cask` 提 PR；`brew install --cask yutask`；`sha256` 必须与 Release 产物一致 |
+| 6 | 📋 | **Flathub** | Linux (全发行版) | Flatpak 沙盒配置 + Flathub 审核（1-2 周）+ 各权限申请 | SQLite 路径自定义完成 | 申请 `io.github.maxwellyu1024.YuTask`；为 DB 路径、通知、自启动分别申请 Flatpak 权限；覆盖 Ubuntu/Fedora/Debian |
+| 7 | 📋 | **Mac App Store** | macOS | 最严格沙盒 + $99/年账号 + 大量代码改造 + 审核 1-3 天 | 沙盒适配完成 | App Sandbox + Security-Scoped Bookmarks（自定义路径）+ SMAppService（自启动）+ Entitlements；改造量最大 |
 
 ### 各渠道注意事项
 
-**Homebrew Cask**
-- `sha256` 哈希和下载 URL 必须精确对应 GitHub Release 产物
-- 新版本需手动（或通过 Homebrew autobump bot）更新 cask 文件
+**Winget**
+- 每个版本都需提一次 manifest PR；社区机器人（WingetBot）可半自动检测新 Release 并创建 PR
 
-**Flathub**
-- SQLite 文件默认只能存在 `$XDG_DATA_HOME/io.github.maxwellyu1024.YuTask/` 下，自定义路径功能受限
-- 通知权限：`--talk-name=org.freedesktop.Notifications`
-- 自启动权限：`--filesystem=~/.config/autostart:create`
-- 建议先完成「SQLite 路径自定义」功能再做 Flathub，避免沙盒路径问题影响用户数据
-
-**Mac App Store**
-- 沙盒限制最严：不能访问任意文件路径，自定义 DB 路径需用 `NSOpenPanel` + Security-Scoped Bookmarks
-- 不允许 `LaunchAgent` 自启动，需改用 `SMAppService`（macOS 13+）
-- `tauri-plugin-autostart` 需评估是否兼容 MAS 沙盒
+**AUR**
+- `yutask-bin` 直接打包 AppImage，无需从源码构建；维护成本极低
+- 更新版本只需修改 PKGBUILD 中的 `pkgver` 和 `sha256sums`
 
 **Microsoft Store**
-- MSIX 安装包安装到虚拟化目录，卸载时数据保留在 `%LOCALAPPDATA%\Packages\`
-- 自动更新可通过 Store 分发，也可保留 `tauri-plugin-updater`
+- Tauri 目标加 `"msix"` 即可，无需额外工具
+- MSIX 安装到虚拟化目录，卸载时数据保留在 `%LOCALAPPDATA%\Packages\`
+
+**Homebrew Cask**
+- `sha256` 哈希和下载 URL 必须精确对应 GitHub Release 产物
+- 新版本可用 Homebrew autobump bot 自动提 PR
+
+**Flathub**
+- SQLite 文件默认只能存在 `$XDG_DATA_HOME/io.github.maxwellyu1024.YuTask/` 下，需先完成「SQLite 路径自定义」
+- 通知权限：`--talk-name=org.freedesktop.Notifications`
+- 自启动权限：`--filesystem=~/.config/autostart:create`
+
+**Mac App Store**
+- 沙盒限制最严：自定义 DB 路径需用 `NSOpenPanel` + Security-Scoped Bookmarks
+- 不允许 `LaunchAgent` 自启动，需改用 `SMAppService`（macOS 13+）
 
 ---
 
@@ -238,14 +243,14 @@
 | 6 | **Winget**（Windows）| `.exe`/`.msi` 上传到 Releases | 只需向 `winget-pkgs` 提交一个 YAML manifest PR，无需账号，无需签名 |
 | 7 | **AUR**（Linux Arch）| `.AppImage` 上传到 Releases | 写 PKGBUILD 打包 AppImage 为 `yutask-bin`，发布到 AUR，无需审核，无需签名 |
 
-### 阶段三：中等门槛渠道（需签名或审核，但无沙盒限制）
+### 阶段三：低门槛渠道（一次性费用或仅需审核，无沙盒限制）
 
 | 顺序 | 渠道 | 前提 | 说明 |
 |------|------|------|------|
-| 8 | macOS 代码签名 + 公证 | Apple 开发者账号（$99/年）| Homebrew Cask 强制要求；签名后用户无安全拦截 |
-| 9 | **Homebrew Cask**（macOS）| macOS 签名完成 | 向 `homebrew-cask` 提 PR，`brew install --cask yutask` |
-| 10 | **Microsoft Store**（Windows）| MSIX 打包（Tauri 原生支持）| 开发者账号 $19 一次性，Tauri 可直接生成 MSIX，无沙盒限制，Store 审核 1-3 天 |
-| 11 | Windows 代码签名 | 代码签名证书（约 $200-400/年）| 消除 SmartScreen 警告；Microsoft Store 内分发可不需要 |
+| 8 | **Microsoft Store**（Windows）| MSIX 打包（Tauri 原生支持）+ $19 一次性账号 | 无沙盒限制，无需代码签名，Tauri 直接生成 MSIX，Store 审核 1-3 天 |
+| 9 | macOS 代码签名 + 公证 | Apple 开发者账号（$99/年）| Homebrew Cask 的前置；签名后 macOS 用户无 Gatekeeper 拦截 |
+| 10 | **Homebrew Cask**（macOS）| macOS 签名完成 | 向 `homebrew-cask` 提 PR，`brew install --cask yutask` |
+| 11 | Windows 代码签名（可选）| 代码签名证书（约 $200-400/年）| 消除 SmartScreen 警告；通过 Microsoft Store 分发时可不需要 |
 
 ### 阶段四：功能完善（配合后续渠道上架）
 
