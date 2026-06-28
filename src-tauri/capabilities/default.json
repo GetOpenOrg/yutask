@@ -9,6 +9,7 @@
     "opener:default",
     "window-state:default",
     "store:default",
-    "autostart:default"
+    "autostart:default",
+    "updater:default"
   ]
 }

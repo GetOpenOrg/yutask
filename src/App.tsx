@@ -1,4 +1,6 @@
 import { useState, useEffect, useCallback } from "react";
+import { check } from "@tauri-apps/plugin-updater";
+import { relaunch } from "@tauri-apps/plugin-process";
 import { listen } from "@tauri-apps/api/event";
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import { Sun, Moon, Monitor } from "@phosphor-icons/react";
@@ -103,6 +105,18 @@ export default function App() {
       } catch {}
     };
     initUiParams().catch(() => {});
+  }, []);
+
+  // 启动时检查更新（网络错误静默忽略）
+  useEffect(() => {
+    check().then(async (update) => {
+      if (!update) return;
+      const yes = confirm(`发现新版本 ${update.version}，是否立即更新？`);
+      if (yes) {
+        await update.downloadAndInstall();
+        await relaunch();
+      }
+    }).catch(() => {});
   }, []);
 
   useEffect(() => {
