@@ -1,6 +1,8 @@
 mod commands;
 mod db;
 mod models;
+mod notifications;
+mod tray;
 
 use commands::{archive_task, bulk_archive_tasks, bulk_delete_tasks, bulk_unarchive_tasks, bulk_update_status, create_task, delete_task, get_task_counts, list_tasks, unarchive_task, update_task};
 use tauri::Manager;
@@ -10,6 +12,7 @@ pub fn run() {
     tauri::Builder::default()
         .plugin(tauri_plugin_opener::init())
         .plugin(tauri_plugin_window_state::Builder::new().build())
+        .plugin(tauri_plugin_notification::init())
         .setup(|app| {
             let app_dir = app
                 .path()
@@ -21,7 +24,10 @@ pub fn run() {
                 tauri::async_runtime::block_on(db::create_pool(db_path.to_str().unwrap()))
                     .expect("failed to initialise database");
 
+            let pool_ref = pool.clone();
             app.manage(pool);
+            notifications::send_due_notifications(&app.handle(), &pool_ref);
+            tray::setup_tray(&app.handle()).ok();
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![

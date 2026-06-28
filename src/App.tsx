@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback } from "react";
+import { listen } from "@tauri-apps/api/event";
 import { Sun, Moon, Monitor } from "@phosphor-icons/react";
 import { useT } from "./i18n";
 import { useTheme } from "./contexts/ThemeContext";
@@ -80,6 +81,14 @@ export default function App() {
   }, [params]);
 
   useEffect(() => { fetchTasks(); }, [fetchTasks]);
+
+  useEffect(() => {
+    const unlisten = listen("tray-new-task", () => {
+      setEditingTask(null);
+      setModalOpen(true);
+    });
+    return () => { unlisten.then(f => f()); };
+  }, []);
 
   const handleParamsChange = (p: ListParams) => {
     setParams(p);
