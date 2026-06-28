@@ -1,4 +1,4 @@
-# 项目任务追踪 — tauri-sqlite-table
+# 项目任务追踪 — YuTask
 
 > 所有条目均同步写入应用数据库（`tasks.db`），可在 App 内直接查看和管理。
 > 本文档作为离线可读的快照，状态与数据库保持一致。
@@ -129,29 +129,74 @@
 | ✅ | 批量归档与取消归档 | 中 | 操作行「归档」按钮批量归档；显示归档模式下自动切换为「取消归档」|
 | ✅ | 显示已归档数量 | 低 | 工具栏「显示已归档」按钮旁显示归档总数 |
 | ✅ | 工具栏两行布局 | 中 | 第一行筛选区常驻；第二行多选时滑入，200ms 过渡动画，筛选与操作明确分离 |
-| 📋 | 行内编辑 | 中 | 双击 title 列直接编辑，不弹弹窗 |
 | ✅ | 截止日期排序二级键 | 低 | `due_date ASC NULLS LAST, created_at DESC`，无截止日期任务沉底 |
 | ✅ | 系统托盘快速新建 | 低 | 托盘左键/菜单「新建任务」展示窗口并打开新建弹窗，`tray-new-task` 事件通信 |
 | ✅ | 系统托盘全面优化 | 中 | 菜单显示任务数量统计 + 逾期角标 `(N)` + 左键切换显示/隐藏 + 「显示主窗口」菜单项 + 关闭最小化到托盘 + 任务变更后 syncTray 实时同步 |
+| ✅ | macOS 原生菜单栏 | 中 | YuTask / 文件 / 窗口 三级菜单；⌘N 新建、⌘, 设置、⌘W 隐藏到托盘、⌘Q 退出 |
+| ✅ | 关于窗口 | 低 | 独立小窗口，展示图标 + 版本号 + 描述 + 版权；菜单「关于 YuTask」触发 |
+| ✅ | 设置面板 | 高 | 右侧抽屉，⌘, 或菜单打开；外观/通知/启动三组，`tauri-plugin-store` 持久化 |
+| ✅ | 截止日期系统通知 | 低 | 前端读取通知设置后触发，可配置提前天数（当天/1天/2天/3天） |
+| 📋 | 新建/编辑弹窗合并到抽屉 | 中 | 详情面板增加「编辑模式」，弹窗改为抽屉内联表单，省去模态遮罩；见分析文档 |
+| 📋 | 行内编辑 | 低 | 双击 title 列直接编辑，不弹弹窗（低优先级，弹窗合并后可能不再需要） |
+| 📋 | 空状态引导新建任务 | 低 | 空列表时显示「创建第一个任务」引导按钮 |
 | 💡 | 子任务 | 低 | 任务下挂子任务列表，显示完成进度（如 2/5）|
 | 💡 | 数据导出 CSV | 低 | 将当前筛选结果导出为 UTF-8 CSV |
-| ✅ | 截止日期系统通知 | 低 | 启动时扫描今天/明天到期任务，用 tauri-plugin-notification 发系统通知 |
 | 💡 | 多窗口支持 | 低 | 多窗口/多任务并行查看 |
 
 ---
 
-## 优先级建议（下一步）
+## 九、品牌与工程化
 
-按照影响面和实现成本排序，建议优先处理：
+| 状态 | 任务 | 优先级 | 说明 |
+|------|------|--------|------|
+| ✅ | 应用重命名为 YuTask | 高 | productName、Cargo.toml name、窗口标题、crate name 全部更新 |
+| ✅ | 应用图标 | 高 | AI 生成 Y 字母蓝色图标，`pnpm tauri icon` 生成全套尺寸 |
+| 📋 | Bundle ID 改为 GitHub 格式 | 高 | `com.yuwei.yutask` → `io.github.maxwellyu1024.yutask`；数据目录路径随之变更，需提示用户迁移 |
+| 📋 | MIT 开源协议 | 高 | 根目录添加 `LICENSE`（MIT），`Cargo.toml` + `package.json` 补充 `license` 字段 |
+| 📋 | README.md | 高 | 功能截图、安装方式、构建说明、贡献指南，中英双语 |
+| 📋 | localStorage 全量迁移到 tauri-plugin-store | 中 | 剩余 4 处：排序偏好/分页大小（App.tsx）、主题（ThemeContext）、语言（i18n）、列宽（TaskTable）；统一写入 `ui.json` |
+| 📋 | SQLite 路径自定义 | 中 | 设置面板新增「数据文件位置」，支持用户指定路径（iCloud/Dropbox 同步场景）；用 `tauri-plugin-dialog` 选择目录；重启生效 |
+| 💡 | 跨平台 titleBarStyle 适配 | 中 | `titleBarStyle: Overlay` 仅 macOS 有效；Windows/Linux 需条件判断，使用默认标题栏或自定义拖拽区 |
+| 💡 | 跨平台字体 fallback | 低 | CSS font-family 补充 Segoe UI（Windows）、系统 sans-serif（Linux）fallback |
+| 📋 | 单元测试：Rust 命令 | 低 | sqlx test + in-memory SQLite 覆盖 CRUD 命令 |
 
-1. ✅ ~~**priority 排序语义**~~ — 已修复
-2. ✅ ~~**LIKE 搜索转义**~~ — 已修复
-3. ✅ ~~**alert() → Toast**~~ — 已完成
-4. ✅ ~~**SQLite 索引 + WAL**~~ — 已完成
-5. ✅ ~~**Tags JSON 存储**~~ — 已修复，启动时自动迁移旧数据
-6. ✅ ~~**截止日期逾期高亮（表格列）**~~ — 已完成
-7. ✅ ~~**搜索框防抖 300ms**~~ — 已完成
-8. ✅ ~~**键盘快捷键**~~ — 已完成
+---
+
+## 十、发布与分发
+
+| 状态 | 任务 | 优先级 | 说明 |
+|------|------|--------|------|
+| 📋 | GitHub Actions 三端自动打包 | 高 | 推送 `v*` tag 触发；matrix: macos-latest / windows-latest / ubuntu-22.04；产物上传到 GitHub Releases |
+| 📋 | tauri-plugin-updater 自动更新 | 高 | 启动时检查新版本，弹提示后下载安装；更新端点指向 GitHub Releases `latest.json` |
+| 📋 | 签名配置 | 高 | macOS: `APPLE_CERTIFICATE` + `APPLE_ID` GitHub Secrets；Windows: 可选代码签名证书（无证书会触发 SmartScreen 警告） |
+| 📋 | Homebrew Cask 提交 | 中 | 向 `homebrew/homebrew-cask` 提交 PR，支持 `brew install --cask yutask` |
+| 💡 | Winget 提交 | 低 | 向 `microsoft/winget-pkgs` 提交 manifest，支持 `winget install yutask` |
+| 💡 | AUR 发布 | 低 | 为 Arch Linux 用户发布 PKGBUILD 到 AUR |
+| 💡 | Flathub 发布 | 低 | Linux 沙盒打包，配置较复杂，适合更成熟阶段 |
+
+### 发布产物规划（首个公开版本）
+
+| 平台 | 产物文件 |
+|------|---------|
+| macOS (Apple Silicon) | `YuTask_x.x.x_aarch64.dmg` |
+| macOS (Intel) | `YuTask_x.x.x_x64.dmg` |
+| Windows x64 | `YuTask_x.x.x_x64-setup.exe` + `.msi` |
+| Linux x64 | `YuTask_x.x.x_amd64.deb` + `.AppImage` |
+
+---
+
+## 近期优先级（建议顺序）
+
+| 顺序 | 任务 | 原因 |
+|------|------|------|
+| 1 | Bundle ID → `io.github.maxwellyu1024.yutask` | 一旦有用户数据就难改，趁早 |
+| 2 | MIT LICENSE + README | 开源仓库的基础门面 |
+| 3 | GitHub Actions 三端打包 | 验证跨平台可编译，是发布的前提 |
+| 4 | tauri-plugin-updater 自动更新 | 发布后不能没有更新机制 |
+| 5 | localStorage → tauri-plugin-store 迁移 | 统一存储，为跨平台打好基础 |
+| 6 | SQLite 路径自定义 | 高频用户需求（云同步） |
+| 7 | 新建/编辑弹窗合并到抽屉 | 体验升级 |
+| 8 | Homebrew Cask 提交 | 第一个正式分发渠道 |
 
 ---
 
