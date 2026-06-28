@@ -82,7 +82,7 @@
 | ✅ | 搜索框防抖 300ms | 中 | 输入即时响应，300ms 后触发请求；外部重置自动同步 |
 | ✅ | 删除可撤销（10秒 Toast）| 中 | 确认删除后隐藏任务，10秒内可撤销；超时后真正调用 API 删除 |
 | ✅ | 键盘快捷键 | 中 | N 新建 / `/` 搜索 / Esc 关闭 / Cmd+Enter 提交 |
-| 📋 | 空状态引导新建任务 | 低 | 空列表时显示「创建第一个任务」按钮 |
+| ✅ | 空状态引导新建任务 | 低 | 空列表时显示「创建第一个任务」按钮 |
 
 ---
 
@@ -152,7 +152,7 @@
 | ✅ | 应用重命名为 YuTask | 高 | productName、Cargo.toml name、窗口标题、crate name 全部更新 |
 | ✅ | 应用图标 | 高 | AI 生成 Y 字母蓝色图标，`pnpm tauri icon` 生成全套尺寸 |
 | ✅ | Bundle ID 更新 | 高 | `com.yuwei.yutask` → `org.getopen.yutask`（基于 getopen.org 域名反转）；数据目录路径随之变更，需提示用户迁移 |
-| 📋 | MIT 开源协议 | 高 | 根目录添加 `LICENSE`（MIT），`Cargo.toml` + `package.json` 补充 `license` 字段 |
+| ✅ | MIT 开源协议 | 高 | 根目录添加 `LICENSE`（MIT），`Cargo.toml` + `package.json` 补充 `license` 字段 |
 | 📋 | README.md | 高 | 功能截图、安装方式、构建说明、贡献指南，中英双语 |
 | 📋 | localStorage 全量迁移到 tauri-plugin-store | 中 | 剩余 4 处：排序偏好/分页大小（App.tsx）、主题（ThemeContext）、语言（i18n）、列宽（TaskTable）；统一写入 `ui.json` |
 | 📋 | SQLite 路径自定义 | 中 | 设置面板新增「数据文件位置」，支持用户指定路径（iCloud/Dropbox 同步场景）；用 `tauri-plugin-dialog` 选择目录；重启生效 |
