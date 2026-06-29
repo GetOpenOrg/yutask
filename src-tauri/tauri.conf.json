@@ -1,6 +1,6 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "YuTask",
+  "productName": "Yu Task",
   "version": "1.0.0",
   "identifier": "org.getopen.yutask",
   "build": {
@@ -12,7 +12,7 @@
   "app": {
     "windows": [
       {
-        "title": "YuTask",
+        "title": "Yu Task",
         "width": 1400,
         "height": 900,
         "minWidth": 1000,
