@@ -1,6 +1,6 @@
 [package]
 name = "yutask"
-version = "0.1.0"
+version = "1.0.0"
 description = "YuTask — 个人桌面任务管理器"
 authors = ["GetOpen <hello@getopen.org>"]
 license = "MIT"
