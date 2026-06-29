@@ -31,9 +31,10 @@ pub fn run() {
                 .expect("failed to resolve app data dir");
             let db_path = app_dir.join("tasks.db");
 
-            let pool =
+            let pool = tokio::task::block_in_place(|| {
                 tauri::async_runtime::block_on(db::create_pool(db_path.to_str().unwrap()))
-                    .expect("failed to initialise database");
+            })
+            .expect("failed to initialise database");
 
             let pool_ref = pool.clone();
             app.manage(pool);
