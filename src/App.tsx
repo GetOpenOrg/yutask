@@ -428,7 +428,7 @@ export default function App() {
               height: "22px",
               background: "var(--bg-hover)",
               border: "1px solid var(--border)",
-              color: "var(--text-tertiary)",
+              color: "var(--text-secondary)",
             }}
           >
             <ThemeIcon size={12} weight="fill" />
@@ -442,7 +442,7 @@ export default function App() {
               padding: "0 6px",
               background: "var(--bg-hover)",
               border: "1px solid var(--border)",
-              color: "var(--text-tertiary)",
+              color: "var(--text-secondary)",
             }}
           >
             {lang === "zh" ? "EN" : "中文"}
