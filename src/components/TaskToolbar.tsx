@@ -161,9 +161,9 @@ export function TaskToolbar({
                 onClick={() => onTagRemove(tag)}
                 className="flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium transition-colors shrink-0"
                 style={{
-                  background: "var(--fill-accent)",
-                  color: "var(--accent)",
-                  border: "1px solid var(--fill-blue-border)",
+                  background: "var(--fill-gray-active)",
+                  color: "var(--text-primary)",
+                  border: "1px solid var(--border-strong)",
                   height: 24,
                 }}
               >

@@ -266,44 +266,51 @@ export function TaskDetailPanel({
             </div>
           </div>
 
-          {/* Footer actions */}
+          {/* Footer actions — macOS 规范：次要操作靠左灰色，主操作靠右蓝色，破坏性操作仅在确认对话框中显红 */}
           <div
             className="flex gap-2 px-4 py-3 border-t shrink-0"
             style={{ borderColor: "var(--border)" }}
           >
-            <button
-              onClick={() => onModeChange("edit")}
-              className="flex-1 flex items-center justify-center gap-1.5 py-1.5 rounded-lg text-sm font-medium transition-opacity hover:opacity-80"
-              style={{ background: "var(--fill-accent)", color: "var(--accent)" }}
-            >
-              <PencilSimple size={14} weight="bold" />
-              {t.edit}
-            </button>
-            <button
-              onClick={() => onDelete?.(task)}
-              className="flex-1 flex items-center justify-center gap-1.5 py-1.5 rounded-lg text-sm font-medium transition-opacity hover:opacity-80"
-              style={{ background: "var(--fill-danger)", color: "var(--danger)" }}
-            >
-              <Trash size={14} weight="bold" />
-              {t.delete}
-            </button>
+            {/* 次要操作：归档/取消归档 */}
             {task.archived ? (
               <button
                 onClick={() => onUnarchive?.(task)}
-                className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-colors"
-                style={{ background: "var(--fill-gray)", color: "var(--text-secondary)", border: "1px solid var(--border)" }}
+                className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-colors hover:opacity-70"
+                style={{ background: "var(--bg-surface)", color: "var(--text-secondary)", border: "1px solid var(--border)" }}
               >
                 取消归档
               </button>
             ) : (
               <button
                 onClick={() => onArchive?.(task)}
-                className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-colors"
-                style={{ background: "var(--fill-gray)", color: "var(--text-secondary)", border: "1px solid var(--border)" }}
+                className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-colors hover:opacity-70"
+                style={{ background: "var(--bg-surface)", color: "var(--text-secondary)", border: "1px solid var(--border)" }}
               >
                 归档
               </button>
             )}
+
+            <div style={{ flex: 1 }} />
+
+            {/* 次要操作：删除（灰色，红色仅在确认对话框中出现） */}
+            <button
+              onClick={() => onDelete?.(task)}
+              className="flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-medium transition-colors hover:opacity-70"
+              style={{ background: "var(--bg-surface)", color: "var(--text-secondary)", border: "1px solid var(--border)" }}
+            >
+              <Trash size={14} />
+              {t.delete}
+            </button>
+
+            {/* 主操作：编辑（蓝色，靠右） */}
+            <button
+              onClick={() => onModeChange("edit")}
+              className="flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-medium transition-opacity hover:opacity-80"
+              style={{ background: "var(--accent)", color: "var(--text-on-accent)" }}
+            >
+              <PencilSimple size={14} weight="bold" />
+              {t.edit}
+            </button>
           </div>
         </>
       )}

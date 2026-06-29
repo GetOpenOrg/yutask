@@ -64,8 +64,9 @@ export function Pagination({ total, page, pageSize, onChange }: Props) {
             className={btnClass()}
             onClick={() => onChange(p, pageSize)}
             style={{
-              background: p === page ? "var(--accent)" : "var(--bg-hover)",
-              color: p === page ? "var(--text-on-accent)" : "var(--text-primary)",
+              background: p === page ? "var(--fill-gray-active)" : "var(--bg-hover)",
+              color: "var(--text-primary)",
+              fontWeight: p === page ? 700 : 400,
             }}
           >
             {p}
@@ -99,17 +100,18 @@ export function Pagination({ total, page, pageSize, onChange }: Props) {
         <span style={{ color: "var(--text-tertiary)" }}>{t.pageSize}</span>
         <div
           className="flex rounded-md overflow-hidden"
-          style={{ border: "1px solid var(--border)" }}
+          style={{ background: "var(--bg-hover)", border: "1px solid var(--border)", padding: "2px", gap: "2px" }}
         >
-          {PAGE_SIZES.map((s, i) => (
+          {PAGE_SIZES.map((s) => (
             <button
               key={s}
               onClick={() => onChange(1, s)}
-              className="px-2.5 py-1 text-xs font-medium transition-colors"
+              className="px-2.5 py-0.5 text-xs font-medium transition-all rounded"
               style={{
-                background: pageSize === s ? "var(--accent)" : "var(--bg-hover)",
-                color: pageSize === s ? "var(--text-on-accent)" : "var(--text-secondary)",
-                borderRight: i < PAGE_SIZES.length - 1 ? "1px solid var(--border)" : "none",
+                background: pageSize === s ? "var(--bg-surface)" : "transparent",
+                color: pageSize === s ? "var(--text-primary)" : "var(--text-secondary)",
+                fontWeight: pageSize === s ? 600 : 400,
+                boxShadow: pageSize === s ? "var(--shadow-sm)" : "none",
               }}
             >
               {s}
