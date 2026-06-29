@@ -2,9 +2,7 @@ import { useState, useEffect } from "react";
 import { emit } from "@tauri-apps/api/event";
 import { load } from "@tauri-apps/plugin-store";
 import { enable, disable, isEnabled } from "@tauri-apps/plugin-autostart";
-import {
-  Palette, Bell, Power,
-} from "@phosphor-icons/react";
+import { Palette, Bell, Power } from "@phosphor-icons/react";
 import { useT } from "./i18n";
 import { useTheme } from "./contexts/ThemeContext";
 import * as api from "./api";
@@ -13,7 +11,13 @@ type Tab = "appearance" | "notifications" | "startup";
 
 // ── 子组件 ──────────────────────────────────────────────────────
 
-function ToggleSwitch({ checked, onChange }: { checked: boolean; onChange: (v: boolean) => void }) {
+function ToggleSwitch({
+  checked,
+  onChange,
+}: {
+  checked: boolean;
+  onChange: (v: boolean) => void;
+}) {
   return (
     <button
       role="switch"
@@ -50,7 +54,15 @@ function ToggleSwitch({ checked, onChange }: { checked: boolean; onChange: (v: b
   );
 }
 
-function Row({ label, desc, children }: { label: string; desc?: string; children: React.ReactNode }) {
+function Row({
+  label,
+  desc,
+  children,
+}: {
+  label: string;
+  desc?: string;
+  children: React.ReactNode;
+}) {
   return (
     <div
       style={{
@@ -61,9 +73,19 @@ function Row({ label, desc, children }: { label: string; desc?: string; children
       }}
     >
       <div>
-        <div style={{ color: "var(--text-primary)", fontSize: "13px" }}>{label}</div>
+        <div style={{ color: "var(--text-primary)", fontSize: "13px" }}>
+          {label}
+        </div>
         {desc && (
-          <div style={{ color: "var(--text-tertiary)", fontSize: "11px", marginTop: "2px" }}>{desc}</div>
+          <div
+            style={{
+              color: "var(--text-tertiary)",
+              fontSize: "11px",
+              marginTop: "2px",
+            }}
+          >
+            {desc}
+          </div>
         )}
       </div>
       {children}
@@ -100,8 +122,14 @@ function Group({ children }: { children: React.ReactNode }) {
 }
 
 function SegmentedControl<T extends string>({
-  options, value, onChange,
-}: { options: { value: T; label: string }[]; value: T; onChange: (v: T) => void }) {
+  options,
+  value,
+  onChange,
+}: {
+  options: { value: T; label: string }[];
+  value: T;
+  onChange: (v: T) => void;
+}) {
   return (
     <div
       style={{
@@ -124,8 +152,12 @@ function SegmentedControl<T extends string>({
             cursor: "pointer",
             fontSize: "12px",
             fontWeight: value === opt.value ? 600 : 400,
-            background: value === opt.value ? "var(--bg-surface)" : "transparent",
-            color: value === opt.value ? "var(--text-primary)" : "var(--text-secondary)",
+            background:
+              value === opt.value ? "var(--bg-surface)" : "transparent",
+            color:
+              value === opt.value
+                ? "var(--text-primary)"
+                : "var(--text-secondary)",
             boxShadow: value === opt.value ? "var(--shadow-sm)" : "none",
             transition: "background 150ms ease, color 150ms ease",
           }}
@@ -140,10 +172,16 @@ function SegmentedControl<T extends string>({
 // ── 标签页内容 ──────────────────────────────────────────────────
 
 function AppearanceTab({
-  theme, setTheme, lang, setLang, t,
+  theme,
+  setTheme,
+  lang,
+  setLang,
+  t,
 }: {
-  theme: string; setTheme: (v: any) => void;
-  lang: string; setLang: (v: any) => void;
+  theme: string;
+  setTheme: (v: any) => void;
+  lang: string;
+  setLang: (v: any) => void;
   t: any;
 }) {
   return (
@@ -177,10 +215,16 @@ function AppearanceTab({
 }
 
 function NotificationsTab({
-  enabled, setEnabled, daysAhead, setDaysAhead, t,
+  enabled,
+  setEnabled,
+  daysAhead,
+  setDaysAhead,
+  t,
 }: {
-  enabled: boolean; setEnabled: (v: boolean) => void;
-  daysAhead: number; setDaysAhead: (v: number) => void;
+  enabled: boolean;
+  setEnabled: (v: boolean) => void;
+  daysAhead: number;
+  setDaysAhead: (v: number) => void;
   t: any;
 }) {
   return (
@@ -221,20 +265,29 @@ function NotificationsTab({
 }
 
 function StartupTab({
-  autostart, setAutostart, closeToTray, setCloseToTray, t,
+  autostart,
+  setAutostart,
+  closeToTray,
+  setCloseToTray,
+  t,
 }: {
-  autostart: boolean; setAutostart: (v: boolean) => void;
-  closeToTray: boolean; setCloseToTray: (v: boolean) => void;
+  autostart: boolean;
+  setAutostart: (v: boolean) => void;
+  closeToTray: boolean;
+  setCloseToTray: (v: boolean) => void;
   t: any;
 }) {
   return (
     <div style={{ padding: "20px 20px 0" }}>
       <Group>
-        <Row label={t.settingsAutostart} desc="登录后自动启动 YuTask">
+        <Row label={t.settingsAutostart} desc="登录后自动启动 Yu Task">
           <ToggleSwitch checked={autostart} onChange={setAutostart} />
         </Row>
         <Divider />
-        <Row label={t.settingsCloseToTray} desc="点击关闭按钮时最小化到系统托盘">
+        <Row
+          label={t.settingsCloseToTray}
+          desc="点击关闭按钮时最小化到系统托盘"
+        >
           <ToggleSwitch checked={closeToTray} onChange={setCloseToTray} />
         </Row>
       </Group>
@@ -258,9 +311,14 @@ export default function SettingsWindow() {
     let cancelled = false;
     const load_ = async () => {
       try {
-        const store = await load("settings.json", { defaults: {}, autoSave: true });
-        const notifyEnabled = (await store.get<boolean>("notifications_enabled")) ?? true;
-        const daysAhead = (await store.get<number>("notifications_days_ahead")) ?? 1;
+        const store = await load("settings.json", {
+          defaults: {},
+          autoSave: true,
+        });
+        const notifyEnabled =
+          (await store.get<boolean>("notifications_enabled")) ?? true;
+        const daysAhead =
+          (await store.get<number>("notifications_days_ahead")) ?? 1;
         const closeTray = (await store.get<boolean>("close_to_tray")) ?? true;
         const autostart = await isEnabled();
         if (!cancelled) {
@@ -272,12 +330,17 @@ export default function SettingsWindow() {
       } catch {}
     };
     load_();
-    return () => { cancelled = true; };
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   const saveStore = async (key: string, value: unknown) => {
     try {
-      const store = await load("settings.json", { defaults: {}, autoSave: true });
+      const store = await load("settings.json", {
+        defaults: {},
+        autoSave: true,
+      });
       await store.set(key, value);
       await store.save();
     } catch {}
@@ -297,7 +360,9 @@ export default function SettingsWindow() {
 
   const handleAutostart = async (v: boolean) => {
     setAutostartEnabled(v);
-    try { v ? await enable() : await disable(); } catch {}
+    try {
+      v ? await enable() : await disable();
+    } catch {}
   };
 
   const handleCloseToTray = async (v: boolean) => {
@@ -307,9 +372,9 @@ export default function SettingsWindow() {
   };
 
   const TABS: { id: Tab; Icon: React.ElementType; label: string }[] = [
-    { id: "appearance",    Icon: Palette, label: t.settingsAppearance },
-    { id: "notifications", Icon: Bell,    label: t.settingsNotifications },
-    { id: "startup",       Icon: Power,   label: t.settingsStartup },
+    { id: "appearance", Icon: Palette, label: t.settingsAppearance },
+    { id: "notifications", Icon: Bell, label: t.settingsNotifications },
+    { id: "startup", Icon: Power, label: t.settingsStartup },
   ];
 
   return (
@@ -319,7 +384,8 @@ export default function SettingsWindow() {
         display: "flex",
         flexDirection: "column",
         background: "var(--bg-primary)",
-        fontFamily: "-apple-system, BlinkMacSystemFont, 'Helvetica Neue', sans-serif",
+        fontFamily:
+          "-apple-system, BlinkMacSystemFont, 'Helvetica Neue', sans-serif",
         WebkitFontSmoothing: "antialiased",
         userSelect: "none",
         overflow: "hidden",
@@ -354,12 +420,15 @@ export default function SettingsWindow() {
                 width: "88px",
                 padding: "7px 6px 6px",
                 borderRadius: "8px",
-                border: active ? "1px solid var(--border)" : "1px solid transparent",
+                border: active
+                  ? "1px solid var(--border)"
+                  : "1px solid transparent",
                 cursor: "pointer",
                 background: active ? "var(--bg-surface)" : "transparent",
                 boxShadow: active ? "var(--shadow-sm)" : "none",
                 color: active ? "var(--accent)" : "var(--text-tertiary)",
-                transition: "background 150ms ease, color 150ms ease, box-shadow 150ms ease",
+                transition:
+                  "background 150ms ease, color 150ms ease, box-shadow 150ms ease",
               }}
             >
               <Icon size={20} weight={active ? "fill" : "regular"} />
@@ -381,22 +450,28 @@ export default function SettingsWindow() {
       <div style={{ flex: 1 }}>
         {activeTab === "appearance" && (
           <AppearanceTab
-            theme={theme} setTheme={setTheme}
-            lang={lang} setLang={setLang}
+            theme={theme}
+            setTheme={setTheme}
+            lang={lang}
+            setLang={setLang}
             t={t}
           />
         )}
         {activeTab === "notifications" && (
           <NotificationsTab
-            enabled={notificationsEnabled} setEnabled={handleNotificationsEnabled}
-            daysAhead={notificationsDaysAhead} setDaysAhead={handleDaysAhead}
+            enabled={notificationsEnabled}
+            setEnabled={handleNotificationsEnabled}
+            daysAhead={notificationsDaysAhead}
+            setDaysAhead={handleDaysAhead}
             t={t}
           />
         )}
         {activeTab === "startup" && (
           <StartupTab
-            autostart={autostartEnabled} setAutostart={handleAutostart}
-            closeToTray={closeToTray} setCloseToTray={handleCloseToTray}
+            autostart={autostartEnabled}
+            setAutostart={handleAutostart}
+            closeToTray={closeToTray}
+            setCloseToTray={handleCloseToTray}
             t={t}
           />
         )}
