@@ -35,5 +35,11 @@
       "icons/icon.icns",
       "icons/icon.ico"
     ]
+  },
+  "plugins": {
+    "updater": {
+      "pubkey": "RWTrMhITeKwX4rtgkaNVnMK8i0BS3tJ2jOR+J/gMwyRMp1qQNITCx4RY",
+      "endpoints": []
+    }
   }
 }
