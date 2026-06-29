@@ -414,6 +414,16 @@ export default function App() {
           userSelect: "none",
         }}
       >
+        {/* 居中标题 */}
+        <div
+          className="absolute inset-0 flex items-center justify-center pointer-events-none"
+          style={{ zIndex: 0 }}
+        >
+          <span style={{ fontSize: "13px", fontWeight: 500, color: "var(--text-secondary)" }}>
+            Yu Task
+          </span>
+        </div>
+
         {/* Right controls — compact */}
         <div
           className="absolute right-2 inset-y-0 flex items-center gap-1"

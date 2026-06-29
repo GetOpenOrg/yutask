@@ -18,7 +18,8 @@
         "minWidth": 1000,
         "minHeight": 680,
         "center": true,
-        "titleBarStyle": "Overlay"
+        "titleBarStyle": "Overlay",
+        "hiddenTitle": true
       }
     ],
     "security": {
