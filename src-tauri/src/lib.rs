@@ -25,21 +25,23 @@ pub fn run() {
     let builder = builder.plugin(tauri_plugin_updater::Builder::new().build());
 
     builder.setup(|app| {
-            let app_dir = app
-                .path()
-                .app_data_dir()
-                .expect("failed to resolve app data dir");
-            let db_path = app_dir.join("tasks.db");
+            // setup 在 tokio worker 上执行，所有同步阻塞的异步调用必须通过 block_in_place 包裹
+            tokio::task::block_in_place(|| {
+                let app_dir = app
+                    .path()
+                    .app_data_dir()
+                    .expect("failed to resolve app data dir");
+                let db_path = app_dir.join("tasks.db");
 
-            let pool = tokio::task::block_in_place(|| {
-                tauri::async_runtime::block_on(db::create_pool(db_path.to_str().unwrap()))
-            })
-            .expect("failed to initialise database");
+                let pool =
+                    tauri::async_runtime::block_on(db::create_pool(db_path.to_str().unwrap()))
+                        .expect("failed to initialise database");
 
-            let pool_ref = pool.clone();
-            app.manage(pool);
-            menu::setup_menu(&app.handle()).ok();
-            tray::setup_tray(&app.handle(), &pool_ref).ok();
+                let pool_ref = pool.clone();
+                app.manage(pool);
+                menu::setup_menu(&app.handle()).ok();
+                tray::setup_tray(&app.handle(), &pool_ref).ok();
+            });
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![

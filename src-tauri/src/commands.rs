@@ -366,7 +366,7 @@ pub async fn send_due_notifications(
     app: tauri::AppHandle,
     days_ahead: Option<u32>,
 ) -> Result<(), AppError> {
-    crate::notifications::send_due_notifications(&app, pool.inner(), days_ahead.unwrap_or(1));
+    crate::notifications::send_due_notifications(&app, pool.inner(), days_ahead.unwrap_or(1)).await;
     Ok(())
 }
 
