@@ -136,9 +136,8 @@
 | ✅ | 关于窗口 | 低 | 独立小窗口，展示图标 + 版本号 + 描述 + 版权；菜单「关于 YuTask」触发 |
 | ✅ | 设置面板 | 高 | 右侧抽屉，⌘, 或菜单打开；外观/通知/启动三组，`tauri-plugin-store` 持久化 |
 | ✅ | 截止日期系统通知 | 低 | 前端读取通知设置后触发，可配置提前天数（当天/1天/2天/3天） |
-| 📋 | 新建/编辑弹窗合并到抽屉 | 中 | 详情面板增加「编辑模式」，弹窗改为抽屉内联表单，省去模态遮罩；见分析文档 |
-| 📋 | 行内编辑 | 低 | 双击 title 列直接编辑，不弹弹窗（低优先级，弹窗合并后可能不再需要） |
-| 📋 | 空状态引导新建任务 | 低 | 空列表时显示「创建第一个任务」引导按钮 |
+| ✅ | 新建/编辑弹窗合并到抽屉 | 中 | 详情面板增加「编辑模式」，弹窗改为抽屉内联表单，省去模态遮罩 |
+| 💡 | 行内编辑 | 低 | 双击 title 列直接编辑（弹窗合并后已基本满足需求，暂缓） |
 | 💡 | 子任务 | 低 | 任务下挂子任务列表，显示完成进度（如 2/5）|
 | 💡 | 数据导出 CSV | 低 | 将当前筛选结果导出为 UTF-8 CSV |
 | 💡 | 多窗口支持 | 低 | 多窗口/多任务并行查看 |
@@ -153,8 +152,8 @@
 | ✅ | 应用图标 | 高 | AI 生成 Y 字母蓝色图标，`pnpm tauri icon` 生成全套尺寸 |
 | ✅ | Bundle ID 更新 | 高 | `com.yuwei.yutask` → `org.getopen.yutask`（基于 getopen.org 域名反转）；数据目录路径随之变更，需提示用户迁移 |
 | ✅ | MIT 开源协议 | 高 | 根目录添加 `LICENSE`（MIT），`Cargo.toml` + `package.json` 补充 `license` 字段 |
-| 📋 | README.md | 高 | 功能截图、安装方式、构建说明、贡献指南，中英双语 |
-| 📋 | localStorage 全量迁移到 tauri-plugin-store | 中 | 剩余 4 处：排序偏好/分页大小（App.tsx）、主题（ThemeContext）、语言（i18n）、列宽（TaskTable）；统一写入 `ui.json` |
+| ✅ | README.md | 高 | 功能截图、安装方式、构建说明、贡献指南，中英双语；含快捷键表、数据路径、平台安装包对应表 |
+| ✅ | localStorage 全量迁移到 tauri-plugin-store | 中 | 4 处全部迁移：排序/分页（App.tsx）、主题（ThemeContext）、语言（i18n）、列宽（TaskTable），统一写入 `ui.json` |
 | 📋 | SQLite 路径自定义 | 中 | 设置面板新增「数据文件位置」，支持用户指定路径（iCloud/Dropbox 同步场景）；用 `tauri-plugin-dialog` 选择目录；重启生效 |
 | 💡 | 跨平台 titleBarStyle 适配 | 中 | `titleBarStyle: Overlay` 仅 macOS 有效；Windows/Linux 需条件判断，使用默认标题栏或自定义拖拽区 |
 | 💡 | 跨平台字体 fallback | 低 | CSS font-family 补充 Segoe UI（Windows）、系统 sans-serif（Linux）fallback |
@@ -168,8 +167,8 @@
 
 | 状态 | 任务 | 优先级 | 说明 |
 |------|------|--------|------|
-| 📋 | GitHub Actions 三端自动打包 | 高 | 推送 `v*` tag 触发；matrix: macos-latest / windows-latest / ubuntu-22.04；产物上传到 GitHub Releases |
-| 📋 | tauri-plugin-updater 自动更新 | 高 | 启动时检查新版本，弹提示后下载安装；更新端点指向 GitHub Releases `latest.json` |
+| ✅ | GitHub Actions 三端自动打包 | 高 | 推送 `v*` tag 触发；matrix: macos-latest(aarch64) / macos-13(x86_64) / windows-latest / ubuntu-22.04；产物上传到 GitHub Releases |
+| ✅ | tauri-plugin-updater 自动更新 | 高 | 启动时检查新版本，`confirm()` 弹提示后下载安装；更新端点指向 GitHub Releases |
 | 📋 | macOS 代码签名 | 高 | `APPLE_CERTIFICATE` + `APPLE_ID` + `APPLE_PASSWORD` 写入 GitHub Secrets；Notarization 公证后用户无安全警告 |
 | 📋 | Windows 代码签名 | 中 | 购买 EV 代码签名证书（约 $200-400/年）消除 SmartScreen 警告；或用自签名供个人测试 |
 
@@ -240,8 +239,8 @@
 
 | 顺序 | 渠道/任务 | 前提 | 说明 |
 |------|---------|------|------|
-| 6 | **GitHub Releases** 正式发布 v1.0.0 | 阶段一完成 | 主渠道，其余渠道都依赖它的产物 |
-| 7 | **新建/编辑弹窗合并到抽屉** | 无 | 纯 UI 工作，零外部依赖；第一版发布时做好，用户体验更完整，不留历史包袱 |
+| 6 | **GitHub Releases** 正式发布 v1.0.0 | 阶段一完成 | 版本号已升 1.0.0，push v1.0.0 tag 即触发构建和发布 |
+| 7 | ✅ **新建/编辑弹窗合并到抽屉** | 无 | 已完成：TaskDetailPanel 增加 edit 模式，移除 TaskFormModal 居中弹窗 |
 | 8 | **Winget**（Windows）| `.exe`/`.msi` 上传到 Releases | 只需向 `winget-pkgs` 提交一个 YAML manifest PR，无需账号，无需签名 |
 | 9 | **AUR**（Linux Arch）| `.AppImage` 上传到 Releases | 写 PKGBUILD 打包 AppImage 为 `yutask-bin`，发布到 AUR，无需审核，无需签名 |
 
@@ -269,4 +268,4 @@
 
 ---
 
-*最后同步时间：2026-06-28（本轮）*
+*最后同步时间：2026-06-29（本轮）*
