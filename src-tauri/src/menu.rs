@@ -4,14 +4,14 @@ use tauri::{
 };
 
 pub fn setup_menu(app: &AppHandle) -> tauri::Result<()> {
-    // ── YuTask menu ──────────────────────────────────────────
-    let about_item   = MenuItem::with_id(app, "app_about",       "关于 YuTask",  true, None::<&str>)?;
+    // ── Yu Task menu ──────────────────────────────────────────
+    let about_item   = MenuItem::with_id(app, "app_about",       "关于 Yu Task",  true, None::<&str>)?;
     let prefs_item   = MenuItem::with_id(app, "app_preferences", "偏好设置…",    true, Some("CmdOrCtrl+,"))?;
     let sep_a1       = PredefinedMenuItem::separator(app)?;
     let sep_a2       = PredefinedMenuItem::separator(app)?;
-    let quit_item    = PredefinedMenuItem::quit(app, Some("退出 YuTask"))?;
+    let quit_item    = PredefinedMenuItem::quit(app, Some("退出 Yu Task"))?;
 
-    let yutask_menu = SubmenuBuilder::new(app, "YuTask")
+    let yutask_menu = SubmenuBuilder::new(app, "Yu Task")
         .item(&about_item)
         .item(&sep_a1)
         .item(&prefs_item)
@@ -31,7 +31,7 @@ pub fn setup_menu(app: &AppHandle) -> tauri::Result<()> {
         .build()?;
 
     // ── 窗口 menu ────────────────────────────────────────────
-    let show_item   = MenuItem::with_id(app, "app_show_window", "显示 YuTask", true, None::<&str>)?;
+    let show_item   = MenuItem::with_id(app, "app_show_window", "显示 Yu Task", true, None::<&str>)?;
     let sep_w1      = PredefinedMenuItem::separator(app)?;
     let minimize    = PredefinedMenuItem::minimize(app, Some("最小化"))?;
 
@@ -80,7 +80,7 @@ pub fn open_about_window(app: &AppHandle) {
         "about",
         WebviewUrl::App("index.html?window=about".into()),
     )
-    .title("关于 YuTask")
+    .title("关于 Yu Task")
     .inner_size(400.0, 380.0)
     .resizable(false)
     .center()

@@ -3,7 +3,7 @@ name: Release
 on:
   push:
     tags:
-      - 'v*'
+      - "v*"
 
 jobs:
   publish-tauri:
@@ -14,17 +14,17 @@ jobs:
       matrix:
         include:
           - platform: macos-latest
-            args: '--target aarch64-apple-darwin'
+            args: "--target aarch64-apple-darwin"
             rust-targets: aarch64-apple-darwin
           - platform: macos-13
-            args: '--target x86_64-apple-darwin'
+            args: "--target x86_64-apple-darwin"
             rust-targets: x86_64-apple-darwin
           - platform: windows-latest
-            args: ''
-            rust-targets: ''
+            args: ""
+            rust-targets: ""
           - platform: ubuntu-22.04
-            args: ''
-            rust-targets: ''
+            args: ""
+            rust-targets: ""
 
     runs-on: ${{ matrix.platform }}
 
@@ -58,8 +58,8 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:
           tagName: ${{ github.ref_name }}
-          releaseName: 'YuTask ${{ github.ref_name }}'
-          releaseBody: '请查看 CHANGELOG 了解本版本更新内容。'
+          releaseName: "Yu Task ${{ github.ref_name }}"
+          releaseBody: "请查看 CHANGELOG 了解本版本更新内容。"
           releaseDraft: false
           prerelease: false
           args: ${{ matrix.args }}
