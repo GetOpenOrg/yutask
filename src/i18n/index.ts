@@ -1,5 +1,6 @@
 import { createContext, useContext, useState, useEffect, ReactNode, createElement } from "react";
 import { load } from "@tauri-apps/plugin-store";
+import { emit, listen } from "@tauri-apps/api/event";
 import { en, type Strings } from "./en";
 import { zh } from "./zh";
 
@@ -38,11 +39,21 @@ export function LangProvider({ children }: { children: ReactNode }) {
     init();
   }, []);
 
+  // 监听来自其他窗口（Settings）的语言变更事件
+  useEffect(() => {
+    const unlisten = listen<string>("ui:lang-changed", (e) => {
+      const l = e.payload as Lang;
+      setLangState((prev) => (prev === l ? prev : l));
+    });
+    return () => { unlisten.then((fn) => fn()); };
+  }, []);
+
   const setLang = (l: Lang) => {
     setLangState(l);
     load("ui.json", { defaults: {}, autoSave: true })
       .then((store) => store.set("lang", l))
       .catch(() => {});
+    emit("ui:lang-changed", l).catch(() => {});
   };
 
   return createElement(

@@ -7,6 +7,7 @@ import {
   createElement,
 } from "react";
 import { load } from "@tauri-apps/plugin-store";
+import { emit, listen } from "@tauri-apps/api/event";
 
 type Theme = "light" | "dark" | "system";
 
@@ -64,7 +65,23 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     load("ui.json", { defaults: {}, autoSave: true })
       .then((store) => store.set("theme", t))
       .catch(() => {});
+    emit("ui:theme-changed", t).catch(() => {});
   };
+
+  // 监听来自其他窗口（Settings）的主题变更事件
+  useEffect(() => {
+    const unlisten = listen<string>("ui:theme-changed", (e) => {
+      const t = e.payload as Theme;
+      setThemeState((prev) => {
+        if (prev === t) return prev;
+        const dark = resolveIsDark(t);
+        setIsDark(dark);
+        applyDark(dark);
+        return t;
+      });
+    });
+    return () => { unlisten.then((fn) => fn()); };
+  }, []);
 
   // Sync system preference changes when theme === "system"
   useEffect(() => {
