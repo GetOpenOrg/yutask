@@ -5,6 +5,7 @@
   "windows": ["about"],
   "permissions": [
     "core:default",
-    "core:window:allow-close"
+    "core:window:allow-close",
+    "opener:default"
   ]
 }
