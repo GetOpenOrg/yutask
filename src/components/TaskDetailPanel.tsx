@@ -1,25 +1,63 @@
-import React from "react";
+import React, { useState, useEffect, FormEvent } from "react";
 import {
   X, PencilSimple, Trash,
-  CalendarBlank, Tag, Clock, Warning,
+  CalendarBlank, Tag, Clock, Warning, Calendar,
 } from "@phosphor-icons/react";
 import { useT } from "../i18n";
-import type { Task } from "../types";
-import { STATUS_STYLE, PRIORITY_STYLE } from "../styles/semantic";
+import type { Task, TaskPayload } from "../types";
+import { STATUS_STYLE, PRIORITY_STYLE, STATUS_ACTIVE, PRIORITY_ACTIVE } from "../styles/semantic";
 
 interface Props {
   task: Task | null;
+  mode: "view" | "edit";
+  open: boolean;
   onClose: () => void;
-  onEdit: (task: Task) => void;
-  onDelete: (task: Task) => void;
+  onSave: (payload: TaskPayload) => Promise<void>;
+  onModeChange: (mode: "view" | "edit") => void;
+  onDelete?: (task: Task) => void;
   onTagClick?: (tag: string) => void;
   onArchive?: (task: Task) => void;
   onUnarchive?: (task: Task) => void;
 }
 
+const blank: TaskPayload = {
+  title: "",
+  description: "",
+  status: "todo",
+  priority: "medium",
+  due_date: null,
+  tags: [],
+};
 
-export function TaskDetailPanel({ task, onClose, onEdit, onDelete, onTagClick, onArchive, onUnarchive }: Props) {
+export function TaskDetailPanel({
+  task, mode, open, onClose, onSave, onModeChange, onDelete, onTagClick, onArchive, onUnarchive,
+}: Props) {
   const { t } = useT();
+
+  // Edit mode form state
+  const [form, setForm] = useState<TaskPayload>(blank);
+  const [tagsInput, setTagsInput] = useState("");
+  const [submitting, setSubmitting] = useState(false);
+  const [titleError, setTitleError] = useState(false);
+
+  useEffect(() => {
+    if (mode !== "edit") return;
+    if (task) {
+      setForm({
+        title: task.title,
+        description: task.description,
+        status: task.status,
+        priority: task.priority,
+        due_date: task.due_date,
+        tags: task.tags,
+      });
+      setTagsInput(task.tags.join(", "));
+    } else {
+      setForm(blank);
+      setTagsInput("");
+    }
+    setTitleError(false);
+  }, [task, mode]);
 
   const today = new Date().toISOString().slice(0, 10);
   const isOverdue  = !!task?.due_date && task.due_date < today && task.status !== "done";
@@ -45,22 +83,61 @@ export function TaskDetailPanel({ task, onClose, onEdit, onDelete, onTagClick, o
     </div>
   );
 
+  const doSave = async () => {
+    if (!form.title.trim()) { setTitleError(true); return; }
+    setSubmitting(true);
+    try {
+      await onSave({
+        ...form,
+        title: form.title.trim(),
+        tags: tagsInput.split(",").map((s) => s.trim()).filter(Boolean),
+      });
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const handleSubmit = (e: FormEvent) => {
+    e.preventDefault();
+    doSave();
+  };
+
+  const handleCancel = () => {
+    if (task) {
+      // editing existing task — switch back to view mode
+      onModeChange("view");
+    } else {
+      // creating new task — close drawer
+      onClose();
+    }
+  };
+
+  const inputClass = "w-full px-3 py-2 rounded-lg text-sm outline-none transition-colors";
+  const inputStyle = {
+    background: "var(--bg-primary)",
+    border: "1px solid var(--border)",
+    color: "var(--text-primary)",
+  };
+  const labelClass = "block text-xs font-medium mb-1";
+  const labelStyle = { color: "var(--text-secondary)" };
+
   return (
     <div
       className="flex flex-col border-l overflow-hidden"
       style={{
-        width: task ? "300px" : "0px",
-        minWidth: task ? "300px" : "0px",
+        width: open ? "300px" : "0px",
+        minWidth: open ? "300px" : "0px",
         transition: "width 200ms ease, min-width 200ms ease",
         background: "var(--bg-surface)",
         borderColor: "var(--border)",
       }}
     >
-      {task && (
+      {/* ── VIEW MODE ─────────────────────────────────────────── */}
+      {open && mode === "view" && task !== null && (
         <>
           {/* Header */}
           <div
-            className="flex items-start gap-2 px-4 pt-4 pb-3 border-b"
+            className="flex items-start gap-2 px-4 pt-4 pb-3 border-b shrink-0"
             style={{ borderColor: "var(--border)" }}
           >
             <div className="flex-1 flex flex-col gap-1">
@@ -90,7 +167,6 @@ export function TaskDetailPanel({ task, onClose, onEdit, onDelete, onTagClick, o
 
           {/* Body — scrollable */}
           <div className="flex-1 overflow-y-auto px-4 py-3 space-y-4 text-sm">
-
             {/* Description */}
             <div>
               {sectionLabel(t.fieldDescription)}
@@ -192,11 +268,11 @@ export function TaskDetailPanel({ task, onClose, onEdit, onDelete, onTagClick, o
 
           {/* Footer actions */}
           <div
-            className="flex gap-2 px-4 py-3 border-t"
+            className="flex gap-2 px-4 py-3 border-t shrink-0"
             style={{ borderColor: "var(--border)" }}
           >
             <button
-              onClick={() => onEdit(task)}
+              onClick={() => onModeChange("edit")}
               className="flex-1 flex items-center justify-center gap-1.5 py-1.5 rounded-lg text-sm font-medium transition-opacity hover:opacity-80"
               style={{ background: "var(--fill-accent)", color: "var(--accent)" }}
             >
@@ -204,7 +280,7 @@ export function TaskDetailPanel({ task, onClose, onEdit, onDelete, onTagClick, o
               {t.edit}
             </button>
             <button
-              onClick={() => onDelete(task)}
+              onClick={() => onDelete?.(task)}
               className="flex-1 flex items-center justify-center gap-1.5 py-1.5 rounded-lg text-sm font-medium transition-opacity hover:opacity-80"
               style={{ background: "var(--fill-danger)", color: "var(--danger)" }}
             >
@@ -230,6 +306,181 @@ export function TaskDetailPanel({ task, onClose, onEdit, onDelete, onTagClick, o
             )}
           </div>
         </>
+      )}
+
+      {/* ── EDIT MODE ─────────────────────────────────────────── */}
+      {open && mode === "edit" && (
+        <form
+          className="flex flex-col flex-1 min-h-0"
+          onSubmit={handleSubmit}
+          onKeyDown={(e: React.KeyboardEvent<HTMLFormElement>) => {
+            if ((e.metaKey || e.ctrlKey) && e.key === "Enter") {
+              e.preventDefault();
+              doSave();
+            }
+          }}
+        >
+          {/* Header */}
+          <div
+            className="flex items-center gap-2 px-4 pt-4 pb-3 border-b shrink-0"
+            style={{ borderColor: "var(--border)" }}
+          >
+            <h2 className="flex-1 text-sm font-semibold" style={{ color: "var(--text-primary)" }}>
+              {task ? t.editTask : t.addTask}
+            </h2>
+            <button
+              type="button"
+              onClick={onClose}
+              className="shrink-0 p-1 rounded-md transition-opacity hover:opacity-60"
+              style={{ color: "var(--text-tertiary)", background: "var(--bg-hover)" }}
+            >
+              <X size={14} weight="bold" />
+            </button>
+          </div>
+
+          {/* Body — scrollable */}
+          <div className="flex-1 overflow-y-auto px-4 py-3 space-y-4 text-sm">
+            {/* Title */}
+            <div>
+              <label className={labelClass} style={labelStyle}>{t.fieldTitle} *</label>
+              <input
+                type="text"
+                className={inputClass}
+                style={{
+                  ...inputStyle,
+                  borderColor: titleError ? "var(--danger)" : "var(--border)",
+                }}
+                value={form.title}
+                onChange={(e) => { setForm({ ...form, title: e.target.value }); setTitleError(false); }}
+              />
+              {titleError && (
+                <p className="text-xs mt-1" style={{ color: "var(--danger)" }}>{t.titleRequired}</p>
+              )}
+            </div>
+
+            {/* Description */}
+            <div>
+              <label className={labelClass} style={labelStyle}>{t.fieldDescription}</label>
+              <textarea
+                className={inputClass}
+                style={inputStyle}
+                rows={3}
+                value={form.description}
+                onChange={(e) => setForm({ ...form, description: e.target.value })}
+              />
+            </div>
+
+            {/* Status */}
+            <div>
+              <label className={labelClass} style={labelStyle}>{t.fieldStatus}</label>
+              <div
+                className="flex rounded-lg overflow-hidden"
+                style={{ border: "1px solid var(--border)" }}
+              >
+                {(["todo", "in_progress", "done"] as const).map((s, i, arr) => (
+                  <button
+                    key={s}
+                    type="button"
+                    onClick={() => setForm({ ...form, status: s })}
+                    className="flex-1 py-1.5 text-xs font-semibold transition-colors"
+                    style={{
+                      ...(form.status === s
+                        ? STATUS_ACTIVE[s]
+                        : { background: "var(--bg-primary)", color: "var(--text-tertiary)" }),
+                      borderRight: i < arr.length - 1 ? "1px solid var(--border)" : "none",
+                    }}
+                  >
+                    {{ todo: t.statusTodo, in_progress: t.statusInProgress, done: t.statusDone }[s]}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {/* Priority */}
+            <div>
+              <label className={labelClass} style={labelStyle}>{t.fieldPriority}</label>
+              <div
+                className="flex rounded-lg overflow-hidden"
+                style={{ border: "1px solid var(--border)" }}
+              >
+                {(["high", "medium", "low"] as const).map((p, i, arr) => (
+                  <button
+                    key={p}
+                    type="button"
+                    onClick={() => setForm({ ...form, priority: p })}
+                    className="flex-1 py-1.5 text-xs font-semibold transition-colors"
+                    style={{
+                      ...(form.priority === p
+                        ? PRIORITY_ACTIVE[p]
+                        : { background: "var(--bg-primary)", color: "var(--text-tertiary)" }),
+                      borderRight: i < arr.length - 1 ? "1px solid var(--border)" : "none",
+                    }}
+                  >
+                    {{ high: t.priorityHigh, medium: t.priorityMedium, low: t.priorityLow }[p]}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {/* Due Date */}
+            <div>
+              <label className={labelClass} style={labelStyle}>
+                <span className="inline-flex items-center gap-1">
+                  <Calendar size={11} />
+                  {t.fieldDueDate}
+                </span>
+              </label>
+              <input
+                type="date"
+                className={inputClass}
+                style={inputStyle}
+                value={form.due_date ?? ""}
+                onChange={(e) => setForm({ ...form, due_date: e.target.value || null })}
+              />
+            </div>
+
+            {/* Tags */}
+            <div>
+              <label className={labelClass} style={labelStyle}>
+                <span className="inline-flex items-center gap-1">
+                  <Tag size={11} />
+                  {t.fieldTags}
+                </span>
+              </label>
+              <input
+                type="text"
+                className={inputClass}
+                style={inputStyle}
+                placeholder={t.fieldTagsHint}
+                value={tagsInput}
+                onChange={(e) => setTagsInput(e.target.value)}
+              />
+            </div>
+          </div>
+
+          {/* Footer */}
+          <div
+            className="flex gap-2 px-4 py-3 border-t shrink-0"
+            style={{ borderColor: "var(--border)" }}
+          >
+            <button
+              type="button"
+              onClick={handleCancel}
+              className="flex-1 py-1.5 rounded-lg text-sm font-medium"
+              style={{ background: "var(--bg-hover)", color: "var(--text-primary)" }}
+            >
+              {t.cancel}
+            </button>
+            <button
+              type="submit"
+              disabled={submitting}
+              className="flex-1 py-1.5 rounded-lg text-sm font-medium disabled:opacity-50"
+              style={{ background: "var(--accent)", color: "var(--text-on-accent)" }}
+            >
+              {submitting ? t.saving : t.save}
+            </button>
+          </div>
+        </form>
       )}
     </div>
   );

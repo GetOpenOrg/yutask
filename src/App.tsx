@@ -11,7 +11,6 @@ import { useToast } from "./components/Toast";
 import { TaskToolbar } from "./components/TaskToolbar";
 import { TaskTable } from "./components/TaskTable";
 import { TaskDetailPanel } from "./components/TaskDetailPanel";
-import { TaskFormModal } from "./components/TaskFormModal";
 import { ConfirmDialog } from "./components/ConfirmDialog";
 import { Pagination } from "./components/Pagination";
 import * as api from "./api";
@@ -33,8 +32,7 @@ export default function App() {
   const [counts, setCounts] = useState<TaskCounts>({ status: {}, priority: {}, archived_total: 0 });
   const [selectedIds, setSelectedIds] = useState<Set<number>>(new Set());
   const [activeTask, setActiveTask] = useState<Task | null>(null);
-  const [editingTask, setEditingTask] = useState<Task | null>(null);
-  const [modalOpen, setModalOpen] = useState(false);
+  const [panelMode, setPanelMode] = useState<"view" | "edit">("view");
   const [deletingTask, setDeletingTask] = useState<Task | null>(null);
   const [bulkDeleteOpen, setBulkDeleteOpen] = useState(false);
   const [pendingDeleteIds, setPendingDeleteIds] = useState<Set<number>>(new Set());
@@ -121,8 +119,8 @@ export default function App() {
 
   useEffect(() => {
     const unlisten = listen("tray-new-task", () => {
-      setEditingTask(null);
-      setModalOpen(true);
+      setActiveTask(null);
+      setPanelMode("edit");
     });
     return () => { unlisten.then(f => f()); };
   }, []);
@@ -189,6 +187,7 @@ export default function App() {
 
   const handleRowClick = (task: Task) => {
     setActiveTask((prev) => (prev?.id === task.id ? null : task));
+    setPanelMode("view");
   };
 
   const handleTagClick = (tag: string) => {
@@ -213,15 +212,24 @@ export default function App() {
         target.isContentEditable;
 
       if (e.key === "Escape") {
-        if (modalOpen) { setModalOpen(false); return; }
+        if (panelMode === "edit") {
+          if (activeTask) {
+            // editing existing task — go back to view
+            setPanelMode("view");
+          } else {
+            // creating new task — close panel
+            setPanelMode("view");
+          }
+          return;
+        }
         if (activeTask) { setActiveTask(null); return; }
         return;
       }
       if (inInput) return;
       if ((e.key === "n" || e.key === "N") && !e.metaKey && !e.ctrlKey && !e.altKey) {
         e.preventDefault();
-        setEditingTask(null);
-        setModalOpen(true);
+        setActiveTask(null);
+        setPanelMode("edit");
         return;
       }
       if (e.key === "/") {
@@ -237,21 +245,22 @@ export default function App() {
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [modalOpen, activeTask]);
+  }, [panelMode, activeTask]);
 
-  const handleAdd = () => { setEditingTask(null); setModalOpen(true); };
-  const handleEdit = (task: Task) => { setEditingTask(task); setModalOpen(true); };
+  const handleAdd = () => { setActiveTask(null); setPanelMode("edit"); };
+  const handleEdit = (task: Task) => { setActiveTask(task); setPanelMode("edit"); };
 
-  const handleFormSubmit = async (payload: TaskPayload) => {
+  const handlePanelSave = async (payload: TaskPayload) => {
     try {
-      if (editingTask) {
-        await api.updateTask(editingTask.id, payload);
+      if (activeTask) {
+        await api.updateTask(activeTask.id, payload);
       } else {
         await api.createTask(payload);
       }
-      setModalOpen(false);
       showToast(t.save + " ✓", "success");
       fetchTasks();
+      setPanelMode("view");
+      // if new task: activeTask stays null → panelOpen becomes false → panel closes
     } catch (err) {
       console.error("Failed to save task:", err);
       showToast(api.getErrorMessage(err), "error");
@@ -477,8 +486,11 @@ export default function App() {
         />
         <TaskDetailPanel
           task={activeTask}
-          onClose={() => setActiveTask(null)}
-          onEdit={handleEdit}
+          mode={panelMode}
+          open={activeTask !== null || panelMode === "edit"}
+          onClose={() => { setActiveTask(null); setPanelMode("view"); }}
+          onSave={handlePanelSave}
+          onModeChange={setPanelMode}
           onDelete={setDeletingTask}
           onTagClick={handleTagClick}
           onArchive={handleArchive}
@@ -494,13 +506,7 @@ export default function App() {
         onChange={handlePageChange}
       />
 
-      {/* Modals */}
-      <TaskFormModal
-        open={modalOpen}
-        task={editingTask}
-        onSubmit={handleFormSubmit}
-        onClose={() => setModalOpen(false)}
-      />
+      {/* Dialogs */}
       <ConfirmDialog
         open={!!deletingTask}
         title={t.deleteConfirmTitle}
