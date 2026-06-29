@@ -100,7 +100,7 @@ pub fn open_settings_window(app: &AppHandle) {
         WebviewUrl::App("index.html?window=settings".into()),
     )
     .title("偏好设置")
-    .inner_size(460.0, 480.0)
+    .inner_size(420.0, 320.0)
     .resizable(false)
     .center()
     .build()

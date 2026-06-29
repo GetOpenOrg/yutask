@@ -1,30 +1,17 @@
 import { useState, useEffect } from "react";
-import { getCurrentWindow } from "@tauri-apps/api/window";
 import { emit } from "@tauri-apps/api/event";
 import { load } from "@tauri-apps/plugin-store";
 import { enable, disable, isEnabled } from "@tauri-apps/plugin-autostart";
+import {
+  Palette, Bell, Power,
+} from "@phosphor-icons/react";
 import { useT } from "./i18n";
 import { useTheme } from "./contexts/ThemeContext";
 import * as api from "./api";
 
-function SectionHeader({ label }: { label: string }) {
-  return (
-    <div
-      style={{
-        fontSize: "11px",
-        fontWeight: 600,
-        textTransform: "uppercase",
-        letterSpacing: "0.05em",
-        color: "var(--text-tertiary)",
-        paddingBottom: "6px",
-        borderBottom: "1px solid var(--border)",
-        marginBottom: "10px",
-      }}
-    >
-      {label}
-    </div>
-  );
-}
+type Tab = "appearance" | "notifications" | "startup";
+
+// ── 子组件 ──────────────────────────────────────────────────────
 
 function ToggleSwitch({ checked, onChange }: { checked: boolean; onChange: (v: boolean) => void }) {
   return (
@@ -63,14 +50,51 @@ function ToggleSwitch({ checked, onChange }: { checked: boolean; onChange: (v: b
   );
 }
 
-function ToggleRow({ label, desc, checked, onChange }: { label: string; desc?: string; checked: boolean; onChange: (v: boolean) => void }) {
+function Row({ label, desc, children }: { label: string; desc?: string; children: React.ReactNode }) {
   return (
-    <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "8px 0" }}>
+    <div
+      style={{
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "space-between",
+        padding: "10px 16px",
+      }}
+    >
       <div>
         <div style={{ color: "var(--text-primary)", fontSize: "13px" }}>{label}</div>
-        {desc && <div style={{ color: "var(--text-tertiary)", fontSize: "11px", marginTop: "2px" }}>{desc}</div>}
+        {desc && (
+          <div style={{ color: "var(--text-tertiary)", fontSize: "11px", marginTop: "2px" }}>{desc}</div>
+        )}
       </div>
-      <ToggleSwitch checked={checked} onChange={onChange} />
+      {children}
+    </div>
+  );
+}
+
+function Divider() {
+  return (
+    <div
+      style={{
+        height: "1px",
+        background: "var(--border)",
+        margin: "0 16px",
+      }}
+    />
+  );
+}
+
+function Group({ children }: { children: React.ReactNode }) {
+  return (
+    <div
+      style={{
+        background: "var(--bg-surface)",
+        borderRadius: "10px",
+        border: "1px solid var(--border)",
+        overflow: "hidden",
+        marginBottom: "16px",
+      }}
+    >
+      {children}
     </div>
   );
 }
@@ -94,7 +118,7 @@ function SegmentedControl<T extends string>({
           key={opt.value}
           onClick={() => onChange(opt.value)}
           style={{
-            padding: "4px 14px",
+            padding: "3px 12px",
             borderRadius: "5px",
             border: "none",
             cursor: "pointer",
@@ -113,19 +137,118 @@ function SegmentedControl<T extends string>({
   );
 }
 
-function Row({ label, children }: { label: string; children: React.ReactNode }) {
+// ── 标签页内容 ──────────────────────────────────────────────────
+
+function AppearanceTab({
+  theme, setTheme, lang, setLang, t,
+}: {
+  theme: string; setTheme: (v: any) => void;
+  lang: string; setLang: (v: any) => void;
+  t: any;
+}) {
   return (
-    <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "8px 0" }}>
-      <span style={{ color: "var(--text-primary)", fontSize: "13px" }}>{label}</span>
-      {children}
+    <div style={{ padding: "20px 20px 0" }}>
+      <Group>
+        <Row label={t.settingsTheme}>
+          <SegmentedControl
+            options={[
+              { value: "light" as const, label: t.settingsThemeLight },
+              { value: "dark" as const, label: t.settingsThemeDark },
+              { value: "system" as const, label: t.settingsThemeSystem },
+            ]}
+            value={theme as any}
+            onChange={setTheme}
+          />
+        </Row>
+        <Divider />
+        <Row label={t.settingsLanguage}>
+          <SegmentedControl
+            options={[
+              { value: "zh" as const, label: "中文" },
+              { value: "en" as const, label: "English" },
+            ]}
+            value={lang as any}
+            onChange={setLang}
+          />
+        </Row>
+      </Group>
     </div>
   );
 }
+
+function NotificationsTab({
+  enabled, setEnabled, daysAhead, setDaysAhead, t,
+}: {
+  enabled: boolean; setEnabled: (v: boolean) => void;
+  daysAhead: number; setDaysAhead: (v: number) => void;
+  t: any;
+}) {
+  return (
+    <div style={{ padding: "20px 20px 0" }}>
+      <Group>
+        <Row label={t.settingsNotifyEnabled}>
+          <ToggleSwitch checked={enabled} onChange={setEnabled} />
+        </Row>
+        {enabled && (
+          <>
+            <Divider />
+            <Row label={t.settingsNotifyDays}>
+              <select
+                value={daysAhead}
+                onChange={(e) => setDaysAhead(Number(e.target.value))}
+                style={{
+                  fontSize: "12px",
+                  padding: "4px 8px",
+                  borderRadius: "6px",
+                  border: "1px solid var(--border)",
+                  background: "var(--bg-surface)",
+                  color: "var(--text-primary)",
+                  cursor: "pointer",
+                  outline: "none",
+                }}
+              >
+                <option value={0}>{t.settingsNotifyDaysToday}</option>
+                <option value={1}>{t.settingsNotifyDays1}</option>
+                <option value={2}>{t.settingsNotifyDays2}</option>
+                <option value={3}>{t.settingsNotifyDays3}</option>
+              </select>
+            </Row>
+          </>
+        )}
+      </Group>
+    </div>
+  );
+}
+
+function StartupTab({
+  autostart, setAutostart, closeToTray, setCloseToTray, t,
+}: {
+  autostart: boolean; setAutostart: (v: boolean) => void;
+  closeToTray: boolean; setCloseToTray: (v: boolean) => void;
+  t: any;
+}) {
+  return (
+    <div style={{ padding: "20px 20px 0" }}>
+      <Group>
+        <Row label={t.settingsAutostart} desc="登录后自动启动 YuTask">
+          <ToggleSwitch checked={autostart} onChange={setAutostart} />
+        </Row>
+        <Divider />
+        <Row label={t.settingsCloseToTray} desc="点击关闭按钮时最小化到系统托盘">
+          <ToggleSwitch checked={closeToTray} onChange={setCloseToTray} />
+        </Row>
+      </Group>
+    </div>
+  );
+}
+
+// ── 主组件 ──────────────────────────────────────────────────────
 
 export default function SettingsWindow() {
   const { t, lang, setLang } = useT();
   const { theme, setTheme } = useTheme();
 
+  const [activeTab, setActiveTab] = useState<Tab>("appearance");
   const [notificationsEnabled, setNotificationsEnabled] = useState(true);
   const [notificationsDaysAhead, setNotificationsDaysAhead] = useState(1);
   const [closeToTray, setCloseToTray] = useState(true);
@@ -183,9 +306,11 @@ export default function SettingsWindow() {
     emit("settings-changed", { close_to_tray: v }).catch(() => {});
   };
 
-  const handleClose = () => {
-    getCurrentWindow().close().catch(() => {});
-  };
+  const TABS: { id: Tab; Icon: React.ElementType; label: string }[] = [
+    { id: "appearance",    Icon: Palette, label: t.settingsAppearance },
+    { id: "notifications", Icon: Bell,    label: t.settingsNotifications },
+    { id: "startup",       Icon: Power,   label: t.settingsStartup },
+  ];
 
   return (
     <div
@@ -197,127 +322,84 @@ export default function SettingsWindow() {
         fontFamily: "-apple-system, BlinkMacSystemFont, 'Helvetica Neue', sans-serif",
         WebkitFontSmoothing: "antialiased",
         userSelect: "none",
+        overflow: "hidden",
       }}
     >
-      {/* Title bar */}
+      {/* 标签页工具栏 */}
       <div
+        data-tauri-drag-region
         style={{
-          height: "52px",
           display: "flex",
           alignItems: "center",
-          padding: "0 20px",
+          justifyContent: "center",
+          gap: "6px",
+          padding: "10px 20px 8px",
           borderBottom: "1px solid var(--border)",
+          background: "var(--bg-primary)",
           flexShrink: 0,
         }}
       >
-        <span style={{ fontSize: "15px", fontWeight: 600, color: "var(--text-primary)" }}>
-          {t.settings}
-        </span>
-      </div>
-
-      {/* Scrollable content */}
-      <div style={{ flex: 1, overflowY: "auto", padding: "20px 24px" }}>
-
-        {/* 外观 */}
-        <div style={{ marginBottom: "24px" }}>
-          <SectionHeader label={t.settingsAppearance} />
-          <Row label={t.settingsTheme}>
-            <SegmentedControl
-              options={[
-                { value: "light" as const, label: t.settingsThemeLight },
-                { value: "dark" as const, label: t.settingsThemeDark },
-                { value: "system" as const, label: t.settingsThemeSystem },
-              ]}
-              value={theme}
-              onChange={setTheme}
-            />
-          </Row>
-          <Row label={t.settingsLanguage}>
-            <SegmentedControl
-              options={[
-                { value: "zh" as const, label: "中文" },
-                { value: "en" as const, label: "English" },
-              ]}
-              value={lang}
-              onChange={setLang}
-            />
-          </Row>
-        </div>
-
-        {/* 通知 */}
-        <div style={{ marginBottom: "24px" }}>
-          <SectionHeader label={t.settingsNotifications} />
-          <ToggleRow label={t.settingsNotifyEnabled} checked={notificationsEnabled} onChange={handleNotificationsEnabled} />
-          {notificationsEnabled && (
-            <Row label={t.settingsNotifyDays}>
-              <select
-                value={notificationsDaysAhead}
-                onChange={(e) => handleDaysAhead(Number(e.target.value))}
+        {TABS.map(({ id, Icon, label }) => {
+          const active = activeTab === id;
+          return (
+            <button
+              key={id}
+              onClick={() => setActiveTab(id)}
+              style={{
+                display: "flex",
+                flexDirection: "column",
+                alignItems: "center",
+                justifyContent: "center",
+                gap: "4px",
+                width: "88px",
+                padding: "7px 6px 6px",
+                borderRadius: "8px",
+                border: active ? "1px solid var(--border)" : "1px solid transparent",
+                cursor: "pointer",
+                background: active ? "var(--bg-surface)" : "transparent",
+                boxShadow: active ? "var(--shadow-sm)" : "none",
+                color: active ? "var(--accent)" : "var(--text-tertiary)",
+                transition: "background 150ms ease, color 150ms ease, box-shadow 150ms ease",
+              }}
+            >
+              <Icon size={20} weight={active ? "fill" : "regular"} />
+              <span
                 style={{
-                  fontSize: "12px",
-                  padding: "4px 8px",
-                  borderRadius: "6px",
-                  border: "1px solid var(--border)",
-                  background: "var(--bg-surface)",
-                  color: "var(--text-primary)",
-                  cursor: "pointer",
+                  fontSize: "11px",
+                  fontWeight: active ? 600 : 400,
+                  lineHeight: 1,
                 }}
               >
-                <option value={0}>{t.settingsNotifyDaysToday}</option>
-                <option value={1}>{t.settingsNotifyDays1}</option>
-                <option value={2}>{t.settingsNotifyDays2}</option>
-                <option value={3}>{t.settingsNotifyDays3}</option>
-              </select>
-            </Row>
-          )}
-        </div>
-
-        {/* 启动与关闭 */}
-        <div>
-          <SectionHeader label={t.settingsStartup} />
-          <ToggleRow
-            label={t.settingsAutostart}
-            desc="登录后自动启动 YuTask"
-            checked={autostartEnabled}
-            onChange={handleAutostart}
-          />
-          <ToggleRow
-            label={t.settingsCloseToTray}
-            desc="点击关闭按钮时最小化到系统托盘"
-            checked={closeToTray}
-            onChange={handleCloseToTray}
-          />
-        </div>
+                {label}
+              </span>
+            </button>
+          );
+        })}
       </div>
 
-      {/* Footer */}
-      <div
-        style={{
-          height: "52px",
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "flex-end",
-          padding: "0 20px",
-          borderTop: "1px solid var(--border)",
-          flexShrink: 0,
-          gap: "8px",
-        }}
-      >
-        <button
-          onClick={handleClose}
-          style={{
-            padding: "6px 20px",
-            fontSize: "13px",
-            fontWeight: 500,
-            background: "var(--accent)",
-            border: "none",
-            borderRadius: "8px",
-            cursor: "pointer",
-            color: "#fff",
-          }}
-        >
-          完成
-        </button>
+      {/* 内容区域 — 固定高度不滚动 */}
+      <div style={{ flex: 1 }}>
+        {activeTab === "appearance" && (
+          <AppearanceTab
+            theme={theme} setTheme={setTheme}
+            lang={lang} setLang={setLang}
+            t={t}
+          />
+        )}
+        {activeTab === "notifications" && (
+          <NotificationsTab
+            enabled={notificationsEnabled} setEnabled={handleNotificationsEnabled}
+            daysAhead={notificationsDaysAhead} setDaysAhead={handleDaysAhead}
+            t={t}
+          />
+        )}
+        {activeTab === "startup" && (
+          <StartupTab
+            autostart={autostartEnabled} setAutostart={handleAutostart}
+            closeToTray={closeToTray} setCloseToTray={handleCloseToTray}
+            t={t}
+          />
+        )}
       </div>
     </div>
   );
